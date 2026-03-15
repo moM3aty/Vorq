@@ -1,0 +1,111 @@
+﻿@model IEnumerable<Vorq.Models.AuditLog>
+@{
+    ViewData["Title"] = "سجلات النظام (Audit Log)";
+    var usersMap = ViewBag.UsersMap as Dictionary<string, dynamic>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-history text-info me-2"></i> سجلات وحركات النظام</h4>
+</div>
+
+<div class="premium-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small text-muted fw-bold">المستخدم / الأدمن</label>
+            <select name="userId" class="form-select bg-light border-0" asp-items="ViewBag.UsersList">
+                <option value="">-- الكل --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted fw-bold">نوع الإجراء</label>
+            <select name="actionType" class="form-select bg-light border-0" asp-items="ViewBag.ActionTypes">
+                <option value="All">الكل</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted fw-bold">الجدول / الكيان</label>
+            <select name="entityName" class="form-select bg-light border-0" asp-items="ViewBag.EntitiesList">
+                <option value="All">الكل</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted fw-bold">من</label>
+            <input type="date" name="fromDate" class="form-control bg-light border-0" value="@Context.Request.Query["fromDate"]">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted fw-bold">إلى</label>
+            <input type="date" name="toDate" class="form-control bg-light border-0" value="@Context.Request.Query["toDate"]">
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <button type="submit" class="btn btn-secondary w-100 fw-bold"><i class="fas fa-search"></i></button>
+        </div>
+    </form>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle" style="font-size: 14px;">
+            <thead>
+                <tr>
+                    <th>التاريخ والوقت</th>
+                    <th>المستخدم</th>
+                    <th>الكيان (الجدول)</th>
+                    <th>الإجراء</th>
+                    <th>التفاصيل</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model)
+                {
+                    string userName = "نظام";
+                    if (usersMap != null && usersMap.ContainsKey(log.UserId)) { userName = usersMap[log.UserId].Name; }
+
+                    <tr>
+                        <td class="text-muted" dir="ltr">@log.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td class="fw-bold text-primary">@userName</td>
+                        <td><span class="badge bg-light text-dark border">@log.EntityName</span></td>
+                        <td>
+                            @if (log.Action == "Added" || log.Action == "Create")
+                            {
+                                <span class="text-success fw-bold"><i class="fas fa-plus-circle"></i> إضافة</span>
+                            }
+                            else if (log.Action == "Modified" || log.Action == "Update")
+                            {
+
+                                <span class="text-warning fw-bold"><i class="fas fa-edit"></i> تعديل</span>
+                            }
+                            else if (log.Action == "Deleted" || log.Action == "Delete")
+                            {
+
+                                <span class="text-danger fw-bold"><i class="fas fa-trash"></i> حذف</span>
+                            }
+                            else
+                            {
+
+                                <span class="text-info fw-bold">@log.Action</span>
+                            }
+                        </td>
+                        <td class="text-start">
+                            <button type="button" class="btn btn-sm btn-light border" data-bs-toggle="collapse" data-bs-target="#details-@log.Id">
+                                عرض التفاصيل <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="collapse mt-2" id="details-@log.Id">
+                                <div class="card card-body bg-light border-0 p-2 small" dir="ltr" style="max-height: 150px; overflow-y: auto; text-align: left;">
+                                    <code>@log.Details</code>
+                                    <br>
+                                    <code class="text-primary mt-1">ID: @log.EntityId</code>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="small text-muted" dir="ltr">@log.IpAddress</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-muted py-5">لا توجد سجلات مطابقة.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

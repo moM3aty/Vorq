@@ -1,0 +1,79 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/DealRequest/Index.cshtml -->
+@model IEnumerable<Vorq.Models.DealRequest>
+@{
+    ViewData["Title"] = "طلبات العملاء الخاصة (Marketplace)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-handshake text-primary me-2"></i> طلبات العملاء الخاصة</h4>
+</div>
+
+<div class="premium-card">
+    <div class="alert alert-info border-0 mb-4 rounded-3">
+        <i class="fas fa-info-circle me-1"></i> هذه الشاشة تعرض كافة طلبات التسعير المرفوعة من العملاء. يرجى مراجعتها واعتمادها لتظهر للتجار.
+    </div>
+
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>رقم الطلب</th>
+                    <th>تاريخ الطلب</th>
+                    <th>بيانات العميل</th>
+                    <th>المنتج المطلوب</th>
+                    <th>الميزانية المقترحة</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var req in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">#@req.Id</td>
+                        <td class="text-muted small" dir="ltr">@req.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="text-start">
+                            <div class="fw-bold text-primary">@req.User?.FullName</div>
+                            <small class="text-muted" dir="ltr">@req.User?.PhoneNumber</small>
+                        </td>
+                        <td class="fw-bold">
+                            @req.ProductName <br>
+                            <span class="badge bg-light text-dark border mt-1">الكمية: @req.TargetQuantity</span>
+                        </td>
+                        <td class="fw-bold text-success">@req.DealPrice.ToString("N2") ج.م</td>
+                        <td>
+                            @if (req.Status == "Pending")
+                            {
+                                <span class="badge-premium badge-warning text-dark">بانتظار الموافقة</span>
+                            }
+                            else if (req.Status == "Approved")
+                            {
+
+                                <span class="badge-premium badge-info">متاح للتجار</span>
+                            }
+                            else if (req.Status == "Completed")
+                            {
+
+                                <span class="badge-premium badge-success">تمت الترسية</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-danger">مرفوض/مغلق</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@Url.Action("Details", new { id = req.Id })" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                                مراجعة وإدارة <i class="fas fa-cog ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-muted py-5">لا توجد طلبات خاصة من العملاء.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

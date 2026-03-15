@@ -1,0 +1,137 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Dashboard/Index.cshtml -->
+@{
+    ViewData["Title"] = "ملخص المتجر";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="premium-card stat-card h-100">
+            <div class="stat-info">
+                <h3>أرباح المبيعات</h3>
+                <h2 class="text-success">@ViewBag.TotalSales.ToString("N2") <small class="text-muted fs-6">ج.م</small></h2>
+            </div>
+            <div class="stat-icon icon-green"><i class="fas fa-money-bill-wave"></i></div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="premium-card stat-card h-100">
+            <div class="stat-info">
+                <h3>رصيد المحفظة</h3>
+                <h2 class="text-primary">@ViewBag.WalletBalance.ToString("N2") <small class="text-muted fs-6">ج.م</small></h2>
+            </div>
+            <div class="stat-icon icon-blue"><i class="fas fa-wallet"></i></div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="premium-card stat-card h-100">
+            <div class="stat-info">
+                <h3>إجمالي الطلبات الواردة</h3>
+                <h2>@ViewBag.TotalOrders</h2>
+            </div>
+            <div class="stat-icon icon-yellow"><i class="fas fa-shopping-bag"></i></div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="premium-card stat-card h-100">
+            <div class="stat-info">
+                <h3>المنتجات المعروضة</h3>
+                <h2>@ViewBag.ActiveProducts <small class="text-muted fs-6">/ @ViewBag.TotalProducts</small></h2>
+            </div>
+            <div class="stat-icon" style="background-color: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                <i class="fas fa-box-open"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="premium-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0"><i class="fas fa-clock text-warning me-2"></i> أحدث الطلبات لمنتجاتك</h5>
+                <a href="@Url.Action("Index", "MerchantOrder")" class="btn btn-sm btn-light border">عرض الكل</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="premium-table text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>إجمالي منتجاتك</th>
+                            <th>حالة الطلب</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.RecentOrders != null)
+                        {
+                            foreach (var order in ViewBag.RecentOrders)
+                            {
+                                <tr>
+                                    <td class="fw-bold">
+                                        <a href="@Url.Action("Details", "MerchantOrder", new { orderId = order.Id })" class="text-decoration-none">#@order.Id</a>
+                                    </td>
+                                    <td class="text-muted small" dir="ltr">@order.OrderDate.ToString("dd MMM, HH:mm")</td>
+                                    <td>@order.CustomerName</td>
+                                    <td class="fw-bold text-success">@order.Total.ToString("N2") ج.م</td>
+                                    <td>
+                                        @if (order.Status == "Pending")
+                                        {
+                                            <span class="badge-premium badge-warning text-dark">قيد الانتظار</span>
+                                        }
+                                        else if (order.Status == "Delivered")
+                                        {
+
+                                            <span class="badge-premium badge-success">مكتمل</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge-premium badge-info">@order.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="5" class="text-muted py-4">لا توجد طلبات حديثة.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="premium-card h-100 bg-gradient" style="background: linear-gradient(135deg, var(--vorq-blue), #2A52BE); color: white;">
+            <h5 class="fw-bold mb-4 border-bottom border-light pb-2 text-white"><i class="fas fa-bullhorn text-warning me-2"></i> إجراءات سريعة</h5>
+            <div class="d-flex flex-column gap-3">
+                <a href="@Url.Action("Create", "Product")" class="btn btn-light w-100 fw-bold text-primary py-2" style="border-radius: 12px;">
+                    <i class="fas fa-plus-circle me-2"></i> إضافة منتج جديد
+                </a>
+                <a href="@Url.Action("Index", "Requests")" class="btn btn-outline-light w-100 fw-bold py-2" style="border-radius: 12px;">
+                    <i class="fas fa-handshake me-2"></i> تصفح طلبات العملاء الخاصة
+                </a>
+                <a href="@Url.Action("Create", "Deal")" class="btn btn-outline-light w-100 fw-bold py-2" style="border-radius: 12px;">
+                    <i class="fas fa-tags me-2"></i> إنشاء عرض ترويجي
+                </a>
+            </div>
+
+            @if (ViewBag.LowStock > 0)
+            {
+                <div class="alert alert-warning mt-4 border-0 d-flex align-items-center" style="border-radius: 12px;">
+                    <i class="fas fa-exclamation-triangle fs-3 me-3"></i>
+                    <div>
+                        <strong>تنبيه نواقص!</strong><br>
+                        لديك @ViewBag.LowStock منتجات على وشك النفاذ.
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

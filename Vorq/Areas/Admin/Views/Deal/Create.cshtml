@@ -1,0 +1,79 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Deal/Create.cshtml -->
+@model Vorq.Models.GroupDeal
+@{
+    ViewData["Title"] = "إضافة عرض جديد";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">إضافة عرض / صفقة</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة
+    </a>
+</div>
+
+<form asp-action="Create" method="post">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">بيانات العرض</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Title" class="form-label fw-bold">عنوان العرض</label>
+                        <input asp-for="Title" class="form-control bg-light border-0" required placeholder="مثال: عرض الصيف">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">نوع التخفيض</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0">
+                                <input type="checkbox" asp-for="IsPercentage" class="form-check-input mt-0"> نسبة مئوية %
+                            </span>
+                            <input asp-for="DiscountValue" type="number" step="0.01" class="form-control bg-light border-0" required placeholder="قيمة الخصم">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ProductId" class="form-label fw-bold">المنتج المستهدف (اختياري)</label>
+                        <select asp-for="ProductId" class="form-select bg-light border-0" asp-items="ViewBag.ProductId">
+                            <option value="">-- اختر منتج محدد --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-bold">القسم المستهدف (اختياري)</label>
+                        <select asp-for="CategoryId" class="form-select bg-light border-0" asp-items="ViewBag.CategoryId">
+                            <option value="">-- اختر قسم كامل --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TargetQuantity" class="form-label fw-bold">الكمية المستهدفة لنجاح الصفقة</label>
+                        <input asp-for="TargetQuantity" type="number" class="form-control bg-light border-0" value="10" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="UsageLimit" class="form-label fw-bold">حد الاستخدام لكل عميل</label>
+                        <input asp-for="UsageLimit" type="number" class="form-control bg-light border-0" placeholder="بدون حد">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">صلاحية العرض</h5>
+                <div class="mb-3">
+                    <label asp-for="StartDate" class="form-label fw-bold">تاريخ البدء</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="EndDate" class="form-label fw-bold">تاريخ الانتهاء</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" checked>
+                    <label class="form-check-label fw-bold ms-2" asp-for="IsActive">تفعيل مباشر</label>
+                </div>
+                <hr>
+                <button type="submit" class="btn-premium w-100 justify-content-center">
+                    <i class="fas fa-save"></i> حفظ العرض
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

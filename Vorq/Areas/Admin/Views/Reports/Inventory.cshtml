@@ -1,0 +1,96 @@
+﻿@model IEnumerable<Vorq.Models.Product>
+@{
+    ViewData["Title"] = "تقرير المخزون";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-boxes text-warning me-2"></i> تقرير المخزون</h4>
+</div>
+
+<div class="premium-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <!-- Filters -->
+        <form method="get" class="d-flex flex-wrap gap-2 flex-grow-1">
+            <div class="flex-grow-1" style="max-width: 300px;">
+                <label class="form-label small text-muted fw-bold">حالة المخزون</label>
+                <select name="stockStatus" class="form-select bg-light border-0">
+                    <option value="All" selected="@(ViewBag.StockStatus == "All")">جميع المنتجات</option>
+                    <option value="Low" selected="@(ViewBag.StockStatus == "Low")">منخفض (تحت الحد)</option>
+                    <option value="Out" selected="@(ViewBag.StockStatus == "Out")">نفد من المخزون (0)</option>
+                    <option value="InStock" selected="@(ViewBag.StockStatus == "InStock")">متوفر بكثرة</option>
+                </select>
+            </div>
+            <div class="pb-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-secondary fw-bold px-4"><i class="fas fa-filter"></i> تصفية</button>
+            </div>
+        </form>
+
+        <!-- Export -->
+        <form asp-action="ExportInventory" method="post" class="pb-1">
+            <button type="submit" class="btn btn-success fw-bold px-4">
+                <i class="fas fa-file-excel me-2"></i> تصدير (CSV)
+            </button>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>الصورة</th>
+                    <th>المنتج</th>
+                    <th>القسم</th>
+                    <th>التاجر</th>
+                    <th>المخزون الحالي</th>
+                    <th>الحالة</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    bool isLow = item.StockQuantity <= item.LowStockThreshold && item.StockQuantity > 0;
+                    bool isOut = item.StockQuantity == 0;
+
+                    <tr>
+                        <td>
+                            <img src="~/@item.ImageUrl" alt="" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                        </td>
+                        <td class="text-start">
+                            <div class="fw-bold">@item.Name</div>
+                            <small class="text-muted">SKU: @item.SKU</small>
+                        </td>
+                        <td>@item.Category?.Name</td>
+                        <td><span class="badge bg-light text-dark border"><i class="fas fa-store text-primary"></i> @(item.Merchant?.ShopName ?? "Vorq")</span></td>
+                        <td>
+                            <div class="fw-bold fs-5 @(isOut ? "text-danger" : isLow ? "text-warning" : "text-success")">
+                                @item.StockQuantity
+                            </div>
+                            <small class="text-muted">الحد الأدنى: @item.LowStockThreshold</small>
+                        </td>
+                        <td>
+                            @if (isOut)
+                            {
+                                <span class="badge-premium badge-danger">نفد المخزون</span>
+                            }
+                            else if (isLow)
+                            {
+
+                                <span class="badge-premium badge-warning text-dark">منخفض</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-success">متوفر</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-muted py-5">لا توجد منتجات مطابقة.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

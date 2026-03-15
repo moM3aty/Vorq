@@ -1,0 +1,62 @@
+﻿<!-- مسار الملف: Views/UserSurvey/Success.cshtml -->
+@{
+    ViewData["Title"] = "اكتمل الاستبيان";
+}
+
+<div class="container py-5 text-center" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+
+    <div class="position-relative mb-4">
+        <div style="width: 120px; height: 120px; background-color: rgba(255, 208, 0, 0.2); color: var(--vorq-yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px; margin: 0 auto; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;">
+            <i class="fas fa-heart"></i>
+        </div>
+        <i class="fas fa-star text-warning position-absolute" style="top: 0; right: -20px; font-size: 30px; animation: float 2s infinite ease-in-out;"></i>
+        <i class="fas fa-star text-warning position-absolute" style="bottom: 10px; left: -20px; font-size: 20px; animation: float 2s infinite ease-in-out reverse;"></i>
+    </div>
+
+    <h2 class="fw-bold mb-3 text-primary">شكراً لك على وقتك ومشاركتك!</h2>
+    <p class="text-muted fs-5 mb-5" style="max-width: 600px;">
+        تم تسجيل ردودك بنجاح. نحن نقدر جداً ملاحظاتك التي تساعدنا على التطور المستمر وتقديم خدمة تليق بك.
+    </p>
+
+    <div class="d-flex gap-3 justify-content-center">
+        <a href="@Url.Action("Index", "Product")" class="btn-premium px-4 py-3 rounded-pill shadow-sm">
+            <i class="fas fa-shopping-bag me-2"></i> استمر في التسوق
+        </a>
+        <a href="@Url.Action("Index", "UserSurvey")" class="btn btn-light border fw-bold px-4 py-3 text-muted rounded-pill shadow-sm">
+            استبيانات أخرى
+        </a>
+    </div>
+</div>
+
+<style>
+    @@keyframes popIn {
+        0%
+
+    {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    }
+    @@keyframes float {
+        0%
+
+    {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+
+    }
+</style>

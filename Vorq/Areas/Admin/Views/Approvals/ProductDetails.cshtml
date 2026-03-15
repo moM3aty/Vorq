@@ -1,0 +1,77 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Approvals/ProductDetails.cshtml -->
+@model Vorq.Models.Product
+@{
+    ViewData["Title"] = "معاينة المنتج والموافقة";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">معاينة منتج: @Model.Name</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة للموافقات
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="premium-card h-100">
+            <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fas fa-info-circle text-primary me-2"></i> بيانات المنتج التفصيلية</h5>
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted fw-bold small">اسم المنتج (عربي):</div>
+                <div class="col-md-8 fw-bold">@Model.Name</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted fw-bold small">اسم المنتج (إنجليزي):</div>
+                <div class="col-md-8" dir="ltr">@Model.NameEn</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted fw-bold small">القسم:</div>
+                <div class="col-md-8"><span class="badge bg-light text-dark border">@Model.Category?.Name</span></div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted fw-bold small">التاجر / المتجر:</div>
+                <div class="col-md-8 text-warning fw-bold"><i class="fas fa-store"></i> @(Model.Merchant?.ShopName)</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted fw-bold small">الوصف:</div>
+                <div class="col-md-8 text-muted" style="white-space: pre-line;">@Model.Description</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted fw-bold small">السعر والمخزون:</div>
+                <div class="col-md-8">
+                    <span class="text-success fw-bold fs-5 me-3">@Model.Price.ToString("N2") ج.م</span>
+                    <span class="text-muted border-start ps-3">المخزون: <strong class="text-dark">@Model.StockQuantity</strong> وحدة</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="premium-card text-center mb-4">
+            <h5 class="fw-bold border-bottom pb-2 mb-3 text-start">صور المنتج</h5>
+            <img src="~/@Model.ImageUrl" class="img-fluid rounded border mb-2" style="max-height: 250px; object-fit: contain; width: 100%;">
+            @if (Model.Images != null && Model.Images.Any())
+            {
+                <div class="d-flex gap-2 overflow-auto justify-content-center mt-2">
+                    @foreach (var img in Model.Images)
+                    {
+                        <img src="~/@img.ImageUrl" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="premium-card">
+            <h5 class="fw-bold border-bottom pb-2 mb-4 text-center">القرار</h5>
+            <form asp-action="ApproveProduct" asp-route-id="@Model.Id" method="post" class="mb-2">
+                <button type="submit" class="btn btn-success w-100 py-3 fw-bold fs-5 rounded-pill shadow-sm">
+                    <i class="fas fa-check-circle me-2"></i> الموافقة والنشر
+                </button>
+            </form>
+            <form asp-action="RejectProduct" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('تأكيد رفض هذا المنتج؟');">
+                <button type="submit" class="btn btn-danger w-100 py-2 fw-bold rounded-pill shadow-sm">
+                    <i class="fas fa-times-circle me-2"></i> رفض المنتج
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

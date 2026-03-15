@@ -1,0 +1,86 @@
+﻿<!-- مسار الملف: Views/Request/Index.cshtml -->
+@model IEnumerable<Vorq.Models.DealRequest>
+@{
+    ViewData["Title"] = "طلباتي الخاصة (Marketplace)";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="fas fa-handshake text-primary me-2"></i> طلبات التسعير الخاصة بك</h3>
+        <a href="@Url.Action("Create")" class="btn-premium btn-premium-yellow mt-3 mt-md-0">
+            <i class="fas fa-plus"></i> إنشاء طلب جديد
+        </a>
+    </div>
+
+    <div class="premium-card">
+        <div class="alert alert-info border-0 mb-4 rounded-3 d-flex align-items-center">
+            <i class="fas fa-info-circle fs-3 me-3 text-info"></i>
+            <div>
+                <strong class="text-dark d-block">نظام الطلبات المخصصة</strong>
+                <span class="text-muted small">هل تبحث عن كميات كبيرة أو منتج غير متوفر؟ أضف طلبك هنا وسيتنافس تجار المنصة لتقديم أفضل سعر لك!</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="premium-table text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>المنتج المطلوب</th>
+                        <th>الكمية</th>
+                        <th>السعر المستهدف</th>
+                        <th>تاريخ الطلب</th>
+                        <th>حالة الطلب</th>
+                        <th>العروض والإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-start text-primary">@request.ProductName</td>
+                            <td class="fw-bold fs-5">@request.TargetQuantity</td>
+                            <td class="fw-bold text-success">@request.DealPrice.ToString("N2") ج.م</td>
+                            <td class="text-muted small" dir="ltr">@request.RequestDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (request.Status == "Pending")
+                                {
+                                    <span class="badge-premium badge-warning text-dark">بانتظار المراجعة</span>
+                                }
+                                else if (request.Status == "Approved")
+                                {
+
+                                    <span class="badge-premium badge-info">مفتوح للعروض</span>
+                                }
+                                else if (request.Status == "Completed")
+                                {
+
+                                    <span class="badge-premium badge-success">تمت الترسية</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge-premium badge-danger">مرفوض/مغلق</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Details", new { id = request.Id })" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3 position-relative">
+                                    تفاصيل العروض
+                                    @if (request.Offers != null && request.Offers.Any() && request.Status != "Completed")
+                                    {
+                                        <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger">
+                                            @request.Offers.Count
+                                        </span>
+                                    }
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-5">لم تقم بإنشاء أي طلبات خاصة حتى الآن.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

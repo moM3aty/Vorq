@@ -1,0 +1,145 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Dashboard/OrderDetails.cshtml -->
+@model Vorq.Models.Order
+@{
+    ViewData["Title"] = "تفاصيل الطلب";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">الطلب رقم: #@Model.Id</h4>
+    <a href="@Url.Action("Orders")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة للطلبات
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Order Status Management -->
+    <div class="col-12">
+        <div class="premium-card mb-0 d-flex flex-wrap justify-content-between align-items-center bg-light">
+            <div class="d-flex align-items-center gap-3 mb-3 mb-md-0">
+                <div style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; background: white; border: 1px solid var(--border-color);" class="text-primary">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold m-0 mb-1">الحالة الحالية للطلب</h6>
+                    @if (Model.Status == "Delivered")
+                    {
+                        <span class="badge bg-success fs-6 px-3">تم التسليم (مكتمل)</span>
+                    }
+                    else if (Model.Status == "Cancelled")
+                    {
+
+                        <span class="badge bg-danger fs-6 px-3">تم الإلغاء</span>
+                    }
+                    else
+                    {
+
+                        <span class="badge bg-warning text-dark fs-6 px-3">@Model.Status</span>
+                    }
+                </div>
+            </div>
+
+            <form asp-action="UpdateOrderStatus" method="post" class="d-flex gap-2 align-items-center bg-white p-2 rounded-pill shadow-sm border">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label class="fw-bold small text-muted ms-2 ps-2 border-start">تحديث الحالة:</label>
+                <select name="status" class="form-select border-0 fw-bold" style="width: auto; background: transparent;">
+                    <option value="Pending" selected="@(Model.Status == "Pending")">قيد الانتظار</option>
+                    <option value="AwaitingPayment" selected="@(Model.Status == "AwaitingPayment")">بانتظار الدفع</option>
+                    <option value="Processing" selected="@(Model.Status == "Processing")">جاري التجهيز</option>
+                    <option value="Shipped" selected="@(Model.Status == "Shipped")">تم الشحن</option>
+                    <option value="Delivered" selected="@(Model.Status == "Delivered")">تم التسليم</option>
+                    <option value="Cancelled" selected="@(Model.Status == "Cancelled")">ملغي</option>
+                </select>
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">حفظ التحديث</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer Details -->
+    <div class="col-lg-4">
+        <div class="premium-card h-100">
+            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-user text-info me-2"></i> بيانات العميل والشحن</h5>
+            <p class="mb-1 text-muted small">الاسم بالكامل:</p>
+            <p class="fw-bold mb-3">@Model.CustomerName</p>
+
+            <p class="mb-1 text-muted small">الهاتف:</p>
+            <p class="fw-bold mb-3" dir="ltr">@Model.Phone</p>
+
+            <p class="mb-1 text-muted small">المنطقة والمحافظة:</p>
+            <p class="fw-bold mb-3">@Model.Governorate - @Model.City</p>
+
+            <p class="mb-1 text-muted small">العنوان التفصيلي:</p>
+            <p class="fw-bold mb-3">@Model.Address</p>
+
+            <hr>
+            <p class="mb-1 text-muted small">موعد التسليم المفضل:</p>
+            <p class="fw-bold mb-3">@(Model.DeliverySlot == "Morning" ? "صباحاً" : Model.DeliverySlot == "Evening" ? "مساءً" : "أي وقت")</p>
+
+            <p class="mb-1 text-muted small">ملاحظات الطلب:</p>
+            <div class="alert alert-warning border-0 p-2 small">@(string.IsNullOrEmpty(Model.Notes) ? "لا توجد ملاحظات" : Model.Notes)</div>
+        </div>
+    </div>
+
+    <!-- Order Items & Invoice -->
+    <div class="col-lg-8">
+        <div class="premium-card mb-4">
+            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-shopping-basket text-warning me-2"></i> المنتجات المطلوبة</h5>
+            <div class="table-responsive">
+                <table class="table align-middle text-center border-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="border-0 text-start">المنتج</th>
+                            <th class="border-0">التاجر</th>
+                            <th class="border-0">السعر</th>
+                            <th class="border-0">الكمية</th>
+                            <th class="border-0">الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td class="text-start">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="~/@item.Product?.ImageUrl" style="width: 40px; height:40px; border-radius: 4px; object-fit:cover;">
+                                        <div>
+                                            <div class="fw-bold small">@item.Product?.Name</div>
+                                            @if (!string.IsNullOrEmpty(item.SelectedColorName))
+                                            {
+                                                <small class="text-muted d-block" style="font-size: 11px;">لون: <span style="display:inline-block; width:10px; height:10px; background-color:@item.SelectedColorHex; border-radius:50%;"></span> @item.SelectedColorName</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">@(item.Product?.Merchant?.ShopName ?? "Vorq")</span></td>
+                                <td class="text-muted">@item.UnitPrice.ToString("N2")</td>
+                                <td class="fw-bold">x @item.Quantity</td>
+                                <td class="fw-bold text-success">@((item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="premium-card bg-light border-0">
+            <h5 class="fw-bold border-bottom border-secondary pb-2 mb-3">تفاصيل الفاتورة</h5>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">المجموع الفرعي:</span>
+                <span class="fw-bold">@((Model.TotalAmount - Model.ShippingCost).ToString("N2")) ج.م</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">تكلفة الشحن:</span>
+                <span class="fw-bold text-danger">+ @Model.ShippingCost.ToString("N2") ج.م</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">طريقة الدفع:</span>
+                <span class="fw-bold text-primary">@Model.PaymentMethod</span>
+            </div>
+            <hr class="border-secondary">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-5">الإجمالي المستحق:</span>
+                <span class="fw-bold fs-3 text-success">@Model.TotalAmount.ToString("N2") ج.م</span>
+            </div>
+        </div>
+    </div>
+</div>

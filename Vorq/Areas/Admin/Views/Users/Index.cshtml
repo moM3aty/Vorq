@@ -1,0 +1,96 @@
+﻿@model IEnumerable<Vorq.Areas.Admin.Controllers.UserViewModel>
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">المستخدمين والتجار</h4>
+</div>
+
+<!-- Premium Filter Tabs -->
+<div class="premium-card mb-4 p-0 overflow-hidden">
+    <ul class="nav nav-pills nav-fill p-2 bg-light">
+        <li class="nav-item">
+            <a class="nav-link @(ViewBag.CurrentRole == "All" ? "active fw-bold shadow-sm" : "text-muted")" href="@Url.Action("Index", new { role = "All" })">الكل</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(ViewBag.CurrentRole == "Customer" ? "active fw-bold shadow-sm" : "text-muted")" href="@Url.Action("Index", new { role = "Customer" })">العملاء</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(ViewBag.CurrentRole == "Merchant" ? "active fw-bold shadow-sm bg-warning text-dark" : "text-muted")" href="@Url.Action("Index", new { role = "Merchant" })">التجار</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(ViewBag.CurrentRole == "Admin" ? "active fw-bold shadow-sm bg-danger text-white" : "text-muted")" href="@Url.Action("Index", new { role = "Admin" })">الإدارة</a>
+        </li>
+    </ul>
+</div>
+
+<!-- Users Table -->
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table text-center">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الهاتف / البريد</th>
+                    <th>النوع</th>
+                    <th>الرصيد</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="text-start">
+                            <div class="fw-bold">@user.FullName</div>
+                            @if (!string.IsNullOrEmpty(user.ShopName) && user.Role == "Merchant")
+                            {
+                                <small class="text-muted"><i class="fas fa-store text-warning"></i> @user.ShopName</small>
+                            }
+                        </td>
+                        <td class="text-start" dir="ltr">
+                            <div>@user.PhoneNumber</div>
+                            <small class="text-muted">@user.Email</small>
+                        </td>
+                        <td>
+                            @if (user.Role == "Admin")
+                            {
+                                <span class="badge-premium badge-danger"><i class="fas fa-shield-alt"></i> مدير</span>
+                            }
+                            else if (user.Role == "Merchant")
+                            {
+                                <span class="badge-premium badge-warning text-dark"><i class="fas fa-store"></i> تاجر</span>
+                            }
+                            else
+                            {
+                                <span class="badge-premium badge-info"><i class="fas fa-user"></i> عميل</span>
+                            }
+                        </td>
+                        <td class="fw-bold text-success">@user.WalletBalance.ToString("N2") ج.م</td>
+                        <td>
+                            @if (user.IsLocked)
+                            {
+                                <span class="badge-premium badge-danger"><i class="fas fa-lock"></i> محظور</span>
+                            }
+                            else if (user.Role == "Merchant" && !user.IsVerified)
+                            {
+                                <span class="badge-premium badge-warning"><i class="fas fa-clock"></i> غير موثق</span>
+                            }
+                            else
+                            {
+                                <span class="badge-premium badge-success"><i class="fas fa-check-circle"></i> نشط</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@Url.Action("Details", new { id = user.Id })" class="btn btn-sm btn-light border text-primary fw-bold" style="border-radius: 8px;">
+                                إدارة <i class="fas fa-cog ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

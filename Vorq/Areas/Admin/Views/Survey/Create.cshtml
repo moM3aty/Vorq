@@ -1,0 +1,143 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Survey/Create.cshtml -->
+@model Vorq.Models.Survey
+@{
+    ViewData["Title"] = "إنشاء استبيان جديد";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">بناء استبيان جديد</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة
+    </a>
+</div>
+
+<form asp-action="Create" method="post">
+    <div class="row g-4">
+        <!-- Survey Info -->
+        <div class="col-lg-4">
+            <div class="premium-card position-sticky" style="top: 90px;">
+                <h5 class="fw-bold border-bottom pb-2 mb-4">إعدادات الاستبيان الأساسية</h5>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-bold">عنوان الاستبيان (عربي)</label>
+                    <input asp-for="Title" class="form-control bg-light border-0" required placeholder="مثال: رأيك في سرعة التوصيل">
+                </div>
+                <div class="mb-3">
+                    <label asp-for="TitleEn" class="form-label fw-bold">العنوان (إنجليزي)</label>
+                    <input asp-for="TitleEn" class="form-control bg-light border-0" dir="ltr">
+                </div>
+                <div class="mb-3">
+                    <label asp-for="TargetAudience" class="form-label fw-bold">الفئة المستهدفة</label>
+                    <select asp-for="TargetAudience" class="form-select bg-light border-0">
+                        <option value="All">الجميع</option>
+                        <option value="Customer">العملاء المشترين فقط</option>
+                        <option value="Merchant">التجار الموثقين فقط</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="StartDate" class="form-label fw-bold">من تاريخ</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="EndDate" class="form-label fw-bold">إلى تاريخ</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" checked>
+                    <label class="form-check-label fw-bold ms-2" asp-for="IsActive">تفعيل الاستبيان ونشره فوراً</label>
+                </div>
+
+                <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5">
+                    <i class="fas fa-save me-2"></i> حفظ ونشر الاستبيان
+                </button>
+            </div>
+        </div>
+
+        <!-- Questions Builder -->
+        <div class="col-lg-8">
+            <div class="premium-card">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                    <h5 class="fw-bold mb-0">بناء الأسئلة</h5>
+                    <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3" onclick="addQuestion()">
+                        <i class="fas fa-plus"></i> إضافة سؤال جديد
+                    </button>
+                </div>
+
+                <div id="questionsContainer">
+                    <!-- Default Question Block -->
+                    <div class="question-block bg-light p-4 rounded-3 border mb-4 position-relative">
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle" onclick="this.closest('.question-block').remove()" style="width:30px; height:30px;"><i class="fas fa-times"></i></button>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold small text-muted">نص السؤال</label>
+                                <input type="text" name="QText" class="form-control border-0 shadow-sm" required placeholder="ما هو رأيك في...">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted">نوع الإجابة</label>
+                                <select name="QType" class="form-select border-0 shadow-sm q-type-select" onchange="toggleOptions(this)">
+                                    <option value="Star">تقييم بالنجوم (1-5)</option>
+                                    <option value="YesNo">نعم / لا</option>
+                                    <option value="Text">نص حر (مفتوح)</option>
+                                    <option value="MultipleChoice">خيارات متعددة</option>
+                                </select>
+                            </div>
+                            <div class="col-12 q-options-container" style="display:none;">
+                                <label class="form-label fw-bold small text-muted">الخيارات (افصل بينها بفاصلة , )</label>
+                                <input type="text" name="QOptions" class="form-control border-0 shadow-sm" placeholder="خيار 1, خيار 2, خيار 3">
+                            </div>
+                        </div>
+                        <input type="hidden" name="QTextEn" value=""> <!-- Optional Hidden field for English -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function toggleOptions(selectElem) {
+            const container = selectElem.closest('.question-block').querySelector('.q-options-container');
+            const input = container.querySelector('input');
+            if (selectElem.value === 'MultipleChoice') {
+                container.style.display = 'block';
+                input.required = true;
+            } else {
+                container.style.display = 'none';
+                input.required = false;
+                input.value = ''; // Reset
+            }
+        }
+
+        function addQuestion() {
+            const block = `
+                <div class="question-block bg-light p-4 rounded-3 border mb-4 position-relative">
+                    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 rounded-circle" onclick="this.closest('.question-block').remove()" style="width:30px; height:30px;"><i class="fas fa-times"></i></button>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small text-muted">نص السؤال</label>
+                            <input type="text" name="QText" class="form-control border-0 shadow-sm" required placeholder="ما هو رأيك في...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">نوع الإجابة</label>
+                            <select name="QType" class="form-select border-0 shadow-sm q-type-select" onchange="toggleOptions(this)">
+                                <option value="Star">تقييم بالنجوم (1-5)</option>
+                                <option value="YesNo">نعم / لا</option>
+                                <option value="Text">نص حر (مفتوح)</option>
+                                <option value="MultipleChoice">خيارات متعددة</option>
+                            </select>
+                        </div>
+                        <div class="col-12 q-options-container" style="display:none;">
+                            <label class="form-label fw-bold small text-muted">الخيارات (افصل بينها بفاصلة , )</label>
+                            <input type="text" name="QOptions" class="form-control border-0 shadow-sm" placeholder="خيار 1, خيار 2, خيار 3">
+                        </div>
+                    </div>
+                    <input type="hidden" name="QTextEn" value="">
+                </div>
+            `;
+            document.getElementById('questionsContainer').insertAdjacentHTML('beforeend', block);
+        }
+    </script>
+}

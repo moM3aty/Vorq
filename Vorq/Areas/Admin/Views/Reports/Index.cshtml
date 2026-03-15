@@ -1,0 +1,89 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Reports/Index.cshtml -->
+@{
+    ViewData["Title"] = "مركز التقارير والإحصائيات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-chart-pie text-primary me-2"></i> التقارير والإحصائيات الشاملة</h4>
+</div>
+
+<!-- Key Metrics Overview -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="premium-card stat-card h-100 bg-gradient text-white" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light));">
+            <div class="stat-info">
+                <h3 class="text-white-50">إجمالي المبيعات (المنفذة)</h3>
+                <h2 class="text-white">@ViewBag.TotalSales.ToString("N2") <small class="fs-6 text-white-50">ج.م</small></h2>
+            </div>
+            <div class="stat-icon" style="background: rgba(255,255,255,0.1); color: var(--vorq-yellow);"><i class="fas fa-money-bill-wave"></i></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="premium-card stat-card h-100">
+            <div class="stat-info">
+                <h3>إجمالي الطلبات</h3>
+                <h2 class="text-primary">@ViewBag.TotalOrders</h2>
+            </div>
+            <div class="stat-icon icon-blue"><i class="fas fa-shopping-cart"></i></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="premium-card stat-card h-100">
+            <div class="stat-info">
+                <h3>المنتجات المدرجة</h3>
+                <h2 class="text-warning">@ViewBag.TotalProducts</h2>
+            </div>
+            <div class="stat-icon icon-yellow"><i class="fas fa-box-open"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Navigation Links -->
+<div class="row g-4">
+    <!-- Sales Report -->
+    <div class="col-lg-4 col-md-6">
+        <div class="premium-card h-100 text-center py-5 transition-hover">
+            <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 20px auto;">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h4 class="fw-bold mb-3">تقرير المبيعات التفصيلي</h4>
+            <p class="text-muted mb-4 px-3">استعرض المبيعات خلال فترة محددة، مع خيارات فلترة متقدمة وتصدير الفواتير لملفات Excel.</p>
+            <a href="@Url.Action("Sales")" class="btn btn-outline-success fw-bold rounded-pill px-4">استعراض التقرير</a>
+        </div>
+    </div>
+
+    <!-- Inventory Report -->
+    <div class="col-lg-4 col-md-6">
+        <div class="premium-card h-100 text-center py-5 transition-hover">
+            <div style="width: 80px; height: 80px; background: rgba(245, 158, 11, 0.1); color: var(--warning); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 20px auto;">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <h4 class="fw-bold mb-3">حالة المخزون</h4>
+            <p class="text-muted mb-4 px-3">تابع حالة المنتجات (@ViewBag.ActiveProducts نشط)، راقب النواقص (@ViewBag.LowStockProducts للطلب) وصدر القائمة.</p>
+            <a href="@Url.Action("Inventory")" class="btn btn-outline-warning text-dark fw-bold rounded-pill px-4">استعراض التقرير</a>
+        </div>
+    </div>
+
+    <!-- Activity Report -->
+    <div class="col-lg-4 col-md-6">
+        <div class="premium-card h-100 text-center py-5 transition-hover">
+            <div style="width: 80px; height: 80px; background: rgba(59, 130, 246, 0.1); color: var(--info); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 20px auto;">
+                <i class="fas fa-history"></i>
+            </div>
+            <h4 class="fw-bold mb-3">نشاطات المنصة (Activity)</h4>
+            <p class="text-muted mb-4 px-3">موجز زمني (Timeline) لآخر الطلبات، العمليات، والتحديثات التي طرأت على النظام مؤخراً.</p>
+            <a href="@Url.Action("Activity")" class="btn btn-outline-info fw-bold rounded-pill px-4">استعراض التقرير</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-hover {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .transition-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+</style>

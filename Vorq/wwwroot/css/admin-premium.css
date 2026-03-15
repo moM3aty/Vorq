@@ -1,0 +1,396 @@
+﻿/* Vorq Premium Admin CSS 
+    Colors based on Vorq Logo (Blue & Yellow)
+*/
+:root {
+    /* Primary Colors */
+    --vorq-blue: #163A8A; /* Dark Blue from Logo */
+    --vorq-blue-light: #2A52BE;
+    --vorq-yellow: #FFD000; /* Yellow from Logo */
+    --vorq-yellow-hover: #E6BB00;
+    /* Light Theme (Default) */
+    --bg-main: #f4f7fe;
+    --bg-card: #ffffff;
+    --bg-sidebar: #163A8A;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --text-sidebar: #ffffff;
+    --text-sidebar-muted: #93a5ce;
+    --border-color: #e5e7eb;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    /* Semantic Colors */
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+}
+
+[data-theme="dark"] {
+    /* Dark Theme */
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --bg-sidebar: #0b1120;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-sidebar: #f8fafc;
+    --text-sidebar-muted: #64748b;
+    --border-color: #334155;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+}
+
+/* Sidebar Styling */
+.admin-sidebar {
+    background-color: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+}
+/* RTL & LTR Support */
+[dir="rtl"] .admin-sidebar {
+    right: 0;
+}
+
+[dir="ltr"] .admin-sidebar {
+    left: 0;
+}
+
+.sidebar-logo {
+    padding: 20px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--vorq-yellow);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+    .sidebar-logo img {
+        height: 40px;
+    }
+
+.sidebar-menu {
+    flex-grow: 1;
+    padding: 20px 0;
+    overflow-y: auto;
+}
+
+    .sidebar-menu::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar-menu::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.2);
+        border-radius: 10px;
+    }
+
+.menu-item {
+    padding: 12px 25px;
+    display: flex;
+    align-items: center;
+    color: var(--text-sidebar-muted);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 15px;
+    font-weight: 500;
+    margin: 4px 15px;
+    border-radius: 10px;
+}
+
+    .menu-item i {
+        width: 25px;
+        font-size: 18px;
+        transition: all 0.3s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+        background-color: rgba(255,255,255,0.1);
+        color: var(--vorq-yellow);
+    }
+
+    .menu-item.active {
+        background-color: var(--vorq-yellow);
+        color: var(--vorq-blue);
+        box-shadow: 0 4px 10px rgba(255, 208, 0, 0.3);
+    }
+
+/* Main Content Area */
+.main-content {
+    transition: all 0.3s ease;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+[dir="rtl"] .main-content {
+    margin-right: 260px;
+}
+
+[dir="ltr"] .main-content {
+    margin-left: 260px;
+}
+
+/* Top Navbar */
+.top-navbar {
+    background-color: var(--bg-card);
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    box-shadow: var(--shadow-sm);
+    z-index: 999;
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+    .action-btn:hover {
+        color: var(--vorq-blue-light);
+    }
+
+.action-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: var(--danger);
+    color: white;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+/* Premium Cards */
+.premium-card {
+    background-color: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    padding: 24px;
+    margin-bottom: 24px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .premium-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+/* Stats Cards */
+.stat-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-info h3 {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.stat-info h2 {
+    font-size: 28px;
+    color: var(--text-main);
+    font-weight: 800;
+    margin: 0;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.icon-blue {
+    background-color: rgba(22, 58, 138, 0.1);
+    color: var(--vorq-blue-light);
+}
+
+.icon-yellow {
+    background-color: rgba(255, 208, 0, 0.1);
+    color: var(--warning);
+}
+
+.icon-green {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+.icon-red {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+/* Premium Tables */
+.table-responsive {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.premium-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .premium-table th {
+        background-color: rgba(22, 58, 138, 0.03);
+        color: var(--text-muted);
+        font-weight: 600;
+        padding: 16px;
+        text-transform: uppercase;
+        font-size: 13px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+[data-theme="dark"] .premium-table th {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.premium-table td {
+    padding: 16px;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.premium-table tbody tr:hover {
+    background-color: rgba(22, 58, 138, 0.02);
+}
+
+[data-theme="dark"] .premium-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* Badges */
+.badge-premium {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+.badge-warning {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+}
+
+.badge-danger {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.badge-info {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: var(--info);
+}
+
+/* Buttons */
+.btn-premium {
+    background-color: var(--vorq-blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .btn-premium:hover {
+        background-color: var(--vorq-blue-light);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(22, 58, 138, 0.2);
+    }
+
+.btn-premium-yellow {
+    background-color: var(--vorq-yellow);
+    color: var(--vorq-blue);
+}
+
+    .btn-premium-yellow:hover {
+        background-color: var(--vorq-yellow-hover);
+        color: var(--vorq-blue);
+        box-shadow: 0 4px 12px rgba(255, 208, 0, 0.3);
+    }
+
+/* Page Content Padding */
+.page-content {
+    padding: 30px;
+    flex-grow: 1;
+}
+
+/* Responsive Mobile */
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(100%);
+    }
+    /* Hide RTL default */
+    [dir="ltr"] .admin-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin: 0 !important;
+    }
+
+    .mobile-toggle {
+        display: block !important;
+    }
+}
+
+.mobile-toggle {
+    display: none;
+}

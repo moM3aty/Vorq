@@ -1,0 +1,63 @@
+﻿<!-- مسار الملف: Views/Address/Index.cshtml -->
+@model IEnumerable<Vorq.Models.UserAddress>
+@{
+    ViewData["Title"] = "عناوين التوصيل";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h3 class="fw-bold mb-0"><i class="fas fa-map-marked-alt text-primary me-2"></i> عناويني المحفوظة</h3>
+        <a href="@Url.Action("Create")" class="btn-premium">
+            <i class="fas fa-plus"></i> إضافة عنوان جديد
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var address in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="premium-card h-100 position-relative @(address.IsDefault ? "border-success shadow-sm" : "")" style="@(address.IsDefault ? "border: 2px solid;" : "")">
+                        @if (address.IsDefault)
+                        {
+                            <span class="badge bg-success position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill"><i class="fas fa-check-circle"></i> العنوان الافتراضي</span>
+                        }
+
+                        <h5 class="fw-bold text-primary mb-3">@address.Title</h5>
+
+                        <p class="mb-1 fw-bold">@address.Governorate - @address.City</p>
+                        <p class="mb-3 text-muted">@address.Street</p>
+                        <p class="mb-4 text-muted" dir="ltr"><i class="fas fa-phone-alt me-2 text-warning"></i> @address.PhoneNumber</p>
+
+                        <div class="d-flex gap-2 mt-auto pt-3 border-top">
+                            <a href="@Url.Action("Edit", new { id = address.Id })" class="btn btn-sm btn-light border flex-grow-1 fw-bold text-primary">تعديل</a>
+
+                            <form asp-action="Delete" asp-route-id="@address.Id" method="post" class="flex-grow-1 m-0" onsubmit="return confirm('هل أنت متأكد من حذف هذا العنوان؟');">
+                                <button type="submit" class="btn btn-sm btn-light border w-100 fw-bold text-danger">حذف</button>
+                            </form>
+                        </div>
+
+                        @if (!address.IsDefault)
+                        {
+                            <form asp-action="SetDefault" asp-route-id="@address.Id" method="post" class="mt-2">
+                                <button type="submit" class="btn btn-sm btn-outline-success w-100 fw-bold rounded-pill">تعيين كافتراضي</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="premium-card text-center py-5 mt-4">
+            <div style="width: 100px; height: 100px; background: rgba(22, 58, 138, 0.1); color: var(--vorq-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto;">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <h4 class="fw-bold mb-3">لا توجد عناوين محفوظة!</h4>
+            <p class="text-muted mb-4 fs-5">قم بإضافة عنوان التوصيل الخاص بك لتسريع عملية الشراء في المرات القادمة.</p>
+            <a href="@Url.Action("Create")" class="btn-premium px-5 py-2">إضافة عنوان جديد</a>
+        </div>
+    }
+</div>

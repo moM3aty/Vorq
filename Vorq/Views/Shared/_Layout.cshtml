@@ -1,0 +1,482 @@
+﻿<!-- مسار الملف: Views/Shared/_Layout.cshtml -->
+<!DOCTYPE html>
+<html dir="rtl" lang="ar" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Vorq E-Commerce</title>
+    
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Premium Custom CSS -->
+    <link rel="stylesheet" href="~/css/site-premium.css" />
+    <link rel="icon" type="image/x-icon" href="~/images/logo-mini.jpg" />
+
+    <!-- Sidebar Custom Styles -->
+    <style>
+        /* Offcanvas Sidebar Styles */
+        .customer-sidebar {
+            width: 320px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border-color);
+            z-index: 1050;
+            overflow-y: auto;
+            transform: translateX(100%); /* Hidden by default */
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .customer-sidebar.show {
+            transform: translateX(0); /* Show when active */
+        }
+
+        .customer-sidebar::-webkit-scrollbar { width: 5px; }
+        .customer-sidebar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+        .main-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-nav {
+            padding: 10px 0;
+            flex-grow: 1;
+        }
+
+        /* Styling links matching the user's image */
+        .sidebar-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 25px;
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            background: transparent;
+            border: none;
+            width: 100%;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: rgba(22, 58, 138, 0.05);
+            color: var(--vorq-blue);
+        }
+
+        [data-theme="dark"] .sidebar-link:hover {
+            color: var(--vorq-yellow);
+            background-color: rgba(255, 208, 0, 0.1);
+        }
+
+        /* Icon styling matching image (icon on the left) */
+        .sidebar-link i {
+            font-size: 20px;
+            color: var(--vorq-dark);
+            transition: color 0.2s ease;
+        }
+        [data-theme="dark"] .sidebar-link i { color: var(--text-muted); }
+        .sidebar-link:hover i { color: var(--vorq-blue); }
+        [data-theme="dark"] .sidebar-link:hover i { color: var(--vorq-yellow); }
+        
+        .sidebar-link i.text-danger { color: var(--danger) !important; }
+        .sidebar-link i.text-primary { color: var(--vorq-blue-light) !important; }
+
+        .sidebar-divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 10px 25px;
+        }
+
+        .merchant-btn {
+            background-color: #fff9e6;
+            color: #000 !important;
+            border: 1px solid #000;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        .merchant-btn:hover {
+            background-color: var(--vorq-yellow);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] .merchant-btn { background-color: var(--vorq-yellow); border-color: var(--vorq-yellow); }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(11, 17, 32, 0.6);
+            backdrop-filter: blur(3px);
+            z-index: 1040;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* Top Navbar enhancements */
+        .top-nav-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: var(--bg-nav);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Offcanvas Sidebar Navigation -->
+    <aside class="customer-sidebar" id="customerSidebar">
+        <div class="sidebar-header">
+            <a href="@Url.Action("Index", "Home")">
+                <img src="~/images/logo.jpg" alt="Vorq Logo" height="40" style="border-radius: 6px; object-fit: contain; background: white; padding: 2px;">
+            </a>
+            <button class="btn btn-light border-0 shadow-none text-danger rounded-circle" id="closeSidebarBtn" style="width:40px; height:40px;">
+                <i class="fas fa-times fs-5"></i>
+            </button>
+        </div>
+
+        <div class="p-4 pb-2">
+            <a href="@Url.Action("MerchantLanding", "Home")" class="btn merchant-btn w-100 py-3 d-flex justify-content-center align-items-center gap-2">
+                <i class="fas fa-hand-holding-usd fs-4"></i> بيع معنا
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <!-- Theme Toggle -->
+            <button class="sidebar-link" id="sidebarThemeToggle">
+                <span class="text-muted fw-bold">الوضع الليلي</span>
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="sidebar-divider"></div>
+            
+            <a class="sidebar-link" href="@Url.Action("Index", "Home")">
+                <span class="text-muted fw-bold">الرئيسية</span> <i class="fas fa-home"></i>
+            </a>
+            
+            <a class="sidebar-link" href="@Url.Action("Index", "Deals")">
+                <span class="text-muted fw-bold">العروض</span> <i class="fas fa-fire text-danger"></i>
+            </a>
+            
+            <a class="sidebar-link" href="@Url.Action("Index", "Request")">
+                <span class="text-muted fw-bold">طلبات خاصة</span> <i class="fas fa-bullhorn text-primary"></i>
+            </a>
+            
+            <a class="sidebar-link" href="@Url.Action("Index", "Cart")">
+                <span class="text-muted fw-bold">السلة <span class="badge bg-danger ms-2 rounded-pill cart-badge-update" style="font-size:12px;">0</span></span> 
+                <i class="fas fa-shopping-cart"></i>
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a class="sidebar-link" href="@Url.Action("Index", "Profile")">
+                    <span class="text-muted fw-bold">حسابي</span> <i class="fas fa-user-circle"></i>
+                </a>
+                <a class="sidebar-link" href="@Url.Action("Index", "Notification")">
+                    <span class="text-muted fw-bold">الإشعارات</span> <i class="fas fa-bell"></i>
+                </a>
+                <a class="sidebar-link" href="@Url.Action("Index", "Wishlist")">
+                    <span class="text-muted fw-bold">المفضلة</span> <i class="fas fa-heart text-danger"></i>
+                </a>
+                <a class="sidebar-link" href="@Url.Action("Index", "Order")">
+                    <span class="text-muted fw-bold">طلباتي</span> <i class="fas fa-box"></i>
+                </a>
+                <a class="sidebar-link" href="@Url.Action("Index", "Wallet")">
+                    <span class="text-muted fw-bold">المحفظة</span> <i class="fas fa-wallet"></i>
+                </a>
+                
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="sidebar-link" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">
+                        <span class="text-warning fw-bold">لوحة الإدارة</span> <i class="fas fa-crown text-warning"></i>
+                    </a>
+                }
+                else if (User.IsInRole("Merchant"))
+                {
+                    <a class="sidebar-link" href="@Url.Action("Index", "Dashboard", new { area = "Merchant" })">
+                        <span class="text-info fw-bold">لوحة متجري</span> <i class="fas fa-store text-info"></i>
+                    </a>
+                }
+
+                <form asp-action="Logout" asp-controller="Account" method="post" class="m-0">
+                    <button type="submit" class="sidebar-link">
+                        <span class="text-muted fw-bold">تسجيل خروج</span> <i class="fas fa-sign-out-alt text-danger"></i>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="sidebar-link" href="@Url.Action("Login", "Account")">
+                    <span class="text-muted fw-bold">تسجيل الدخول</span> <i class="fas fa-sign-in-alt"></i>
+                </a>
+                <a class="sidebar-link" href="@Url.Action("Signup", "Account")">
+                    <span class="text-muted fw-bold">إنشاء حساب</span> <i class="fas fa-user-plus"></i>
+                </a>
+            }
+
+            <div class="sidebar-divider"></div>
+
+            <a class="sidebar-link" href="@Url.Action("About", "Home")">
+                <span class="text-muted fw-bold">من نحن</span> <i class="fas fa-info-circle"></i>
+            </a>
+            <a class="sidebar-link" href="@Url.Action("Contact", "Home")">
+                <span class="text-muted fw-bold">تواصل معنا</span> <i class="fas fa-headset"></i>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        
+        <!-- Top Announcement Bar -->
+        <div class="bg-primary text-white text-center py-2 small fw-bold" style="background: linear-gradient(90deg, var(--vorq-blue), var(--vorq-blue-light)) !important;">
+            <i class="fas fa-gift text-warning me-2"></i> خصومات تصل إلى 50% بمناسبة الافتتاح، استخدم الكود: VORQ50
+        </div>
+
+        <!-- Top Navbar -->
+        <header class="top-nav-sticky py-3">
+            <div class="container d-flex align-items-center justify-content-between">
+                
+                <!-- Right Side (Toggle & Logo) -->
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-light border-0 shadow-sm rounded-circle d-flex align-items-center justify-content-center" id="openSidebarBtn" style="width: 45px; height: 45px;">
+                        <i class="fas fa-bars text-primary fs-5"></i>
+                    </button>
+                    <a href="@Url.Action("Index", "Home")" class="d-none d-sm-block">
+                        <img src="~/images/logo.jpg" alt="Vorq Logo" height="45" style="border-radius: 8px; object-fit: contain; background: white; padding: 2px;">
+                    </a>
+                </div>
+
+                <!-- Center (Search Bar) -->
+                <div class="flex-grow-1 mx-3 mx-lg-5" style="max-width: 600px;">
+                    <form action="@Url.Action("Search", "Home")" method="get" class="search-bar w-100 m-0">
+                        <input type="text" name="query" placeholder="ابحث عن منتج، ماركة..." value="@ViewBag.SearchQuery">
+                        <button type="submit"><i class="fas fa-search text-primary"></i></button>
+                    </form>
+                </div>
+
+                <!-- Left Side (Icons: Profile, Notifications, Wishlist, Cart) -->
+                <div class="d-flex align-items-center gap-2">
+                    
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <!-- Profile (Visible on MD and larger) -->
+                        <a href="@Url.Action("Index", "Profile")" class="btn btn-light border-0 shadow-sm rounded-circle d-none d-md-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" title="حسابي">
+                            <i class="fas fa-user text-primary fs-5"></i>
+                        </a>
+                        
+                        <!-- Notifications (Visible on MD and larger) -->
+                        <a href="@Url.Action("Index", "Notification")" class="btn btn-light border-0 shadow-sm rounded-circle position-relative d-none d-md-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" title="الإشعارات">
+                            <i class="fas fa-bell text-warning fs-5"></i>
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" id="navNotifBadge2" style="font-size: 11px; margin-top: 5px; margin-left: 10px; display:none;">0</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <!-- Login (If not authenticated) -->
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-light border-0 shadow-sm rounded-circle d-none d-md-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" title="تسجيل الدخول">
+                            <i class="fas fa-sign-in-alt text-primary fs-5"></i>
+                        </a>
+                    }
+
+                    <!-- Wishlist (Visible on MD and larger) -->
+                    <a href="@Url.Action("Index", "Wishlist")" class="btn btn-light border-0 shadow-sm rounded-circle d-none d-md-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" title="المفضلة">
+                        <i class="fas fa-heart text-danger fs-5"></i>
+                    </a>
+
+                    <!-- Cart (Always Visible) -->
+                    <a href="@Url.Action("Index", "Cart")" class="btn btn-light border-0 shadow-sm rounded-circle position-relative d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" title="السلة">
+                        <i class="fas fa-shopping-basket text-success fs-5"></i>
+                        <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger cart-badge-update" style="font-size: 11px; margin-top: 5px; margin-left: 10px;">0</span>
+                    </a>
+                    
+                    <!-- Mobile Logo (Fallback for extra small screens) -->
+                    <a href="@Url.Action("Index", "Home")" class="d-block d-sm-none ms-2">
+                        <img src="~/images/logo.jpg" alt="Vorq Logo" height="40" style="border-radius: 6px; object-fit: contain; background: white;">
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Body -->
+        <main class="flex-grow-1 p-3 p-lg-4">
+            @RenderBody()
+        </main>
+
+        <!-- Premium Footer -->
+        <footer class="site-footer mt-auto bg-card border-top pt-5 pb-3 px-4">
+            <div class="row g-5">
+                <div class="col-lg-4 col-md-6 pe-lg-5">
+                    <img src="~/images/logo.jpg" alt="Vorq" height="50" class="mb-4 bg-white p-2 rounded shadow-sm border">
+                    <p class="text-muted lh-lg">منصتك الأولى للتسوق الإلكتروني وتجارة التجزئة والجملة، نربط بين أفضل التجار والعملاء لتقديم تجربة تسوق استثنائية وآمنة مع نظام محفظة ذكي.</p>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title fw-bold mb-4">روابط هامة</h5>
+                    <a href="@Url.Action("Index", "Home")" class="footer-link d-block mb-2 text-muted text-decoration-none">الرئيسية</a>
+                    <a href="@Url.Action("Index", "Product")" class="footer-link d-block mb-2 text-muted text-decoration-none">تصفح المنتجات</a>
+                    <a href="@Url.Action("Index", "Deals")" class="footer-link d-block mb-2 text-muted text-decoration-none">عروض وخصومات</a>
+                    <a href="@Url.Action("Index", "UserSurvey")" class="footer-link d-block mb-2 text-muted text-decoration-none">شاركنا رأيك</a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-title fw-bold mb-4">الدعم والمساعدة</h5>
+                    <a href="@Url.Action("Contact", "Home")" class="footer-link d-block mb-2 text-muted text-decoration-none">تواصل معنا</a>
+                    <a href="@Url.Action("FAQ", "Home")" class="footer-link d-block mb-2 text-muted text-decoration-none">الأسئلة الشائعة (FAQ)</a>
+                    <a href="@Url.Action("Policies", "Home")" class="footer-link d-block mb-2 text-muted text-decoration-none">سياسة الاسترجاع</a>
+                    <a href="@Url.Action("Terms", "Home")" class="footer-link d-block mb-2 text-muted text-decoration-none">الشروط والأحكام</a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-title fw-bold mb-4">للتجار والشركاء</h5>
+                    <a href="@Url.Action("MerchantLanding", "Home")" class="footer-link mb-4 text-warning fw-bold text-decoration-none d-block"><i class="fas fa-store me-2"></i> انضم كتاجر الآن</a>
+                    
+                    <h6 class="fw-bold mb-3 text-muted">تواصل اجتماعي</h6>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-light rounded-circle shadow-sm border" style="width:40px; height:40px; display:flex; align-items:center; justify-content:center;"><i class="fab fa-facebook-f text-primary"></i></a>
+                        <a href="#" class="btn btn-light rounded-circle shadow-sm border" style="width:40px; height:40px; display:flex; align-items:center; justify-content:center;"><i class="fab fa-twitter text-info"></i></a>
+                        <a href="#" class="btn btn-light rounded-circle shadow-sm border" style="width:40px; height:40px; display:flex; align-items:center; justify-content:center;"><i class="fab fa-instagram text-danger"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-5 pt-4 text-center text-muted fw-bold small">
+                &copy; @DateTime.Now.Year - منصة Vorq للتجارة الإلكترونية. جميع الحقوق محفوظة.
+            </div>
+        </footer>
+    </div> <!-- End Main Wrapper -->
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Theme & Interactivity Scripts -->
+    <script>
+        // 1. Theme Setup
+        const themeToggleBtn = document.getElementById('sidebarThemeToggle');
+        const htmlElement = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('vorqTheme') || 'light';
+        setTheme(savedTheme);
+
+        if(themeToggleBtn){
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                setTheme(newTheme);
+            });
+        }
+
+        function setTheme(theme) {
+            htmlElement.setAttribute('data-theme', theme);
+            localStorage.setItem('vorqTheme', theme);
+            if(themeToggleBtn) {
+                const icon = themeToggleBtn.querySelector('i');
+                if(theme === 'dark') {
+                    icon.className = 'fas fa-sun text-warning';
+                    themeToggleBtn.querySelector('span').innerText = 'الوضع المضيء';
+                } else {
+                    icon.className = 'fas fa-moon text-dark';
+                    themeToggleBtn.querySelector('span').innerText = 'الوضع الليلي';
+                }
+            }
+        }
+
+        // 2. Offcanvas Sidebar Toggle
+        const sidebar = document.getElementById('customerSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const openBtn = document.getElementById('openSidebarBtn');
+        const closeBtn = document.getElementById('closeSidebarBtn');
+
+        function openSidebar() {
+            sidebar.classList.add('show');
+            overlay.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        if(openBtn) openBtn.addEventListener('click', openSidebar);
+        if(closeBtn) closeBtn.addEventListener('click', closeSidebar);
+        if(overlay) overlay.addEventListener('click', closeSidebar);
+
+        // 3. Cart Counter logic
+        function updateCartBadge() {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            let count = cart.reduce((sum, item) => sum + item.Qty, 0);
+            document.querySelectorAll('.cart-badge-update').forEach(el => el.innerText = count);
+        }
+
+        // 4. Broken Images Fallback Logic
+        function setupImageFallbacks() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.addEventListener('error', function() {
+                    if (!this.src.includes('logo.jpg')) {
+                        this.src = '/images/logo.jpg';
+                        this.style.objectFit = 'contain';
+                        this.style.backgroundColor = '#ffffff';
+                        this.style.padding = '10px';
+                    }
+                });
+            });
+        }
+        
+        // 5. Fetch Notifications Count for Navbar
+        function fetchNotificationsCount() {
+            if(document.getElementById('navNotifBadge2')) {
+                $.get('/Notification/GetUnreadCount', function(count) {
+                    if (count > 0) {
+                        $('#navNotifBadge2').text(count).show();
+                    }
+                });
+            }
+        }
+
+        // Execution
+        document.addEventListener("DOMContentLoaded", function() {
+            updateCartBadge();
+            setupImageFallbacks();
+            fetchNotificationsCount();
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,115 @@
+﻿<!-- مسار الملف: Views/UserSurvey/Take.cshtml -->
+@model Vorq.Models.Survey
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="premium-card shadow-sm border-0 p-5 rounded-4">
+
+                <div class="text-center mb-5">
+                    <div style="width: 80px; height: 80px; background: rgba(26, 58, 138, 0.1); color: var(--vorq-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 20px auto;">
+                        <i class="fas fa-poll-h"></i>
+                    </div>
+                    <h2 class="fw-bold text-primary mb-3">@Model.Title</h2>
+                    <p class="text-muted fs-5">@Model.Description</p>
+                </div>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger border-0 rounded-3 mb-4"><i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]</div>
+                }
+
+                <form asp-action="Submit" method="post">
+                    <input type="hidden" name="surveyId" value="@Model.Id" />
+
+                    @foreach (var q in Model.Questions)
+                    {
+                        <div class="mb-5 p-4 bg-light rounded-3 border">
+                            <h5 class="fw-bold mb-4">@q.QuestionText</h5>
+
+                            <!-- Star Rating -->
+                            @if (q.Type == "Star")
+                            {
+                                <div class="rating-stars" style="font-size: 35px; color: #ccc; cursor: pointer;">
+                                    <i class="fas fa-star star-opt" data-val="1"></i>
+                                    <i class="fas fa-star star-opt" data-val="2"></i>
+                                    <i class="fas fa-star star-opt" data-val="3"></i>
+                                    <i class="fas fa-star star-opt" data-val="4"></i>
+                                    <i class="fas fa-star star-opt" data-val="5"></i>
+                                    <input type="hidden" name="@("q_" + q.Id)" class="rating-val" value="" required>
+                                </div>
+                            }
+                            <!-- Yes / No -->
+                            else if (q.Type == "YesNo")
+                            {
+                            <div class="d-flex gap-4">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="@("q_" + q.Id)" id="@("q_" + q.Id + "_yes")" value="نعم" required>
+                                    <label class="form-check-label fs-5 ms-2" for="@("q_" + q.Id + "_yes")">نعم</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="@("q_" + q.Id)" id="@("q_" + q.Id + "_no")" value="لا">
+                                    <label class="form-check-label fs-5 ms-2" for="@("q_" + q.Id + "_no")">لا</label>
+                                </div>
+                            </div>
+                            }
+                            <!-- Multiple Choice -->
+                            else if (q.Type == "MultipleChoice" && !string.IsNullOrEmpty(q.Options))
+                            {
+                            @{
+                                string[] opts = q.Options.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                            }
+                            @for (int i = 0; i < opts.Length; i++)
+                            {
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="@("q_" + q.Id)" id="@("q_" + q.Id + "_opt_" + i)" value="@(opts[i].Trim())" required>
+                                    <label class="form-check-label ms-2" for="@("q_" + q.Id + "_opt_" + i)">@(opts[i].Trim())</label>
+                                </div>
+                            }
+                            }
+                            <!-- Open Text -->
+                            else
+                            {
+                            <textarea name="@("q_" + q.Id)" class="form-control border-0 shadow-sm p-3" rows="3" placeholder="اكتب إجابتك هنا..." required></textarea>
+                            }
+                        </div>
+                    }
+
+                    <div class="text-center mt-5">
+                        <button type="submit" class="btn-premium px-5 py-3 fs-4 rounded-pill shadow">
+                            <i class="fas fa-paper-plane me-2"></i> إرسال المشاركة
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Logic for interactive star rating
+        document.querySelectorAll('.rating-stars').forEach(container => {
+            const stars = container.querySelectorAll('.star-opt');
+            const hiddenInput = container.querySelector('.rating-val');
+
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    let val = this.getAttribute('data-val');
+                    hiddenInput.value = val;
+
+                    stars.forEach(s => {
+                        if(parseInt(s.getAttribute('data-val')) <= val) {
+                            s.style.color = 'var(--vorq-yellow)';
+                        } else {
+                            s.style.color = '#ccc';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

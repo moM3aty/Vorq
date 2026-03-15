@@ -1,0 +1,104 @@
+﻿@model Vorq.Models.Product
+@{
+    ViewData["Title"] = "إضافة منتج جديد";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">إضافة منتج جديد</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة للقائمة
+    </a>
+</div>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div class="row g-4">
+        <!-- Main Info -->
+        <div class="col-lg-8">
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">البيانات الأساسية</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-bold">اسم المنتج (عربي)</label>
+                        <input asp-for="Name" class="form-control bg-light border-0" placeholder="مثال: هاتف ذكي...">
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NameEn" class="form-label fw-bold">اسم المنتج (إنجليزي)</label>
+                        <input asp-for="NameEn" class="form-control bg-light border-0" placeholder="e.g: Smartphone...">
+                        <span asp-validation-for="NameEn" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SKU" class="form-label fw-bold">رمز التخزين (SKU)</label>
+                        <input asp-for="SKU" class="form-control bg-light border-0" placeholder="PROD-001">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-bold">القسم</label>
+                        <select asp-for="CategoryId" class="form-select bg-light border-0" asp-items="ViewBag.Categories"></select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-bold">الوصف (عربي)</label>
+                        <textarea asp-for="Description" class="form-control bg-light border-0" rows="4"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="DescriptionEn" class="form-label fw-bold">الوصف (إنجليزي)</label>
+                        <textarea asp-for="DescriptionEn" class="form-control bg-light border-0" rows="4"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">التسعير والمخزون</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Price" class="form-label fw-bold">السعر الأساسي</label>
+                        <div class="input-group">
+                            <input asp-for="Price" type="number" step="0.01" class="form-control bg-light border-0">
+                            <span class="input-group-text bg-light border-0">ج.م</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="OldPrice" class="form-label fw-bold">السعر قبل الخصم</label>
+                        <div class="input-group">
+                            <input asp-for="OldPrice" type="number" step="0.01" class="form-control bg-light border-0">
+                            <span class="input-group-text bg-light border-0">ج.م</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="StockQuantity" class="form-label fw-bold">الكمية المتاحة</label>
+                        <input asp-for="StockQuantity" type="number" class="form-control bg-light border-0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info (Images & Status) -->
+        <div class="col-lg-4">
+            <div class="premium-card text-center">
+                <h5 class="fw-bold mb-4 border-bottom pb-2 text-start">الصورة الرئيسية</h5>
+                <div class="mb-3">
+                    <img id="imgPreview" src="~/images/default-product.png" class="img-fluid rounded mb-3" style="max-height: 200px; object-fit: cover; border: 2px dashed var(--border-color); padding: 5px;">
+                </div>
+                <label for="mainImage" class="btn btn-outline-primary w-100 fw-bold">
+                    <i class="fas fa-upload"></i> رفع صورة
+                </label>
+                <input type="file" id="mainImage" name="mainImage" class="d-none" accept="image/*" onchange="document.getElementById('imgPreview').src = window.URL.createObjectURL(this.files[0])">
+            </div>
+
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">نشر المنتج</h5>
+                <div class="mb-3">
+                    <label asp-for="Status" class="form-label fw-bold">الحالة</label>
+                    <select asp-for="Status" class="form-select bg-light border-0">
+                        <option value="Active">نشط (مرئي)</option>
+                        <option value="Draft">مسودة (مخفي)</option>
+                        <option value="Pending">بانتظار الموافقة</option>
+                    </select>
+                </div>
+                <hr>
+                <button type="submit" class="btn-premium w-100 justify-content-center">
+                    <i class="fas fa-save"></i> حفظ المنتج
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

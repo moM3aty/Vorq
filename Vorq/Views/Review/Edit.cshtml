@@ -1,0 +1,73 @@
+﻿<!-- مسار الملف: Views/Review/Edit.cshtml -->
+@model Vorq.Models.ProductReview
+@{
+    ViewData["Title"] = "تعديل تقييمي";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">تعديل التقييم</h3>
+                <a href="@Url.Action("MyReviews")" class="btn btn-light border fw-bold text-muted">
+                    <i class="fas fa-arrow-right"></i> عودة لتقييماتي
+                </a>
+            </div>
+
+            <div class="premium-card text-center py-5">
+                <div class="d-flex justify-content-center align-items-center gap-3 mb-4 border-bottom pb-4">
+                    <img src="~/@Model.Product?.ImageUrl" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover;">
+                    <h4 class="fw-bold text-primary mb-0 text-start">@Model.Product?.Name</h4>
+                </div>
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Rating" id="ratingValue" value="@Model.Rating" />
+
+                    <!-- Interactive Stars -->
+                    <div class="mb-4" id="starContainer" style="font-size: 40px; color: var(--vorq-yellow); cursor: pointer;">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="@(i <= Model.Rating ? "fas" : "far") fa-star star-btn" data-val="@i" style="@(i > Model.Rating ? "color: #ccc;" : "")"></i>
+                        }
+                    </div>
+
+                    <div class="mb-4 text-start">
+                        <label asp-for="Comment" class="form-label fw-bold">تعليقك المُحدث (مطلوب)</label>
+                        <textarea asp-for="Comment" class="form-control bg-light border-0 p-3" rows="4" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5">
+                        <i class="fas fa-save me-2"></i> تحديث التقييم
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const stars = document.querySelectorAll('.star-btn');
+        const ratingInput = document.getElementById('ratingValue');
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                let val = this.getAttribute('data-val');
+                ratingInput.value = val;
+
+                stars.forEach(s => {
+                    if(parseInt(s.getAttribute('data-val')) <= val) {
+                        s.classList.remove('far');
+                        s.classList.add('fas');
+                        s.style.color = 'var(--vorq-yellow)';
+                    } else {
+                        s.classList.remove('fas');
+                        s.classList.add('far');
+                        s.style.color = '#ccc';
+                    }
+                });
+            });
+        });
+    </script>
+}

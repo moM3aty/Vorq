@@ -1,0 +1,178 @@
+﻿<!-- مسار الملف: Views/Cart/Index.cshtml -->
+@{
+    ViewData["Title"] = "سلة المشتريات";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="fas fa-shopping-cart text-primary me-2"></i> سلة المشتريات</h2>
+    </div>
+
+    <div class="row g-4" id="cartContainer" style="display: none;">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="premium-card h-100 p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="premium-table align-middle text-center mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="text-start">المنتج</th>
+                                <th>السعر</th>
+                                <th>الكمية</th>
+                                <th>الإجمالي</th>
+                                <th>إزالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="col-lg-4">
+            <div class="premium-card position-sticky" style="top: 100px;">
+                <h5 class="fw-bold border-bottom pb-3 mb-3">ملخص الطلب</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">المجموع الفرعي:</span>
+                    <span class="fw-bold" id="subTotal">0.00 ج.م</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">الضرائب (14% القيمة المضافة):</span>
+                    <span class="fw-bold" id="taxAmount">0.00 ج.م</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 text-muted small">
+                    <span>رسوم الشحن:</span>
+                    <span>سيتم حسابها في خطوة الدفع</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold fs-5">الإجمالي التقديري:</span>
+                    <span class="fw-bold fs-4 text-success" id="grandTotal">0.00 ج.م</span>
+                </div>
+
+                <a href="@Url.Action("Checkout")" class="btn-premium w-100 justify-content-center py-3 fs-5">
+                    متابعة لإنهاء الطلب <i class="fas fa-arrow-left ms-2"></i>
+                </a>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-light w-100 fw-bold mt-2 py-2">متابعة التسوق</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div id="emptyCartState" class="premium-card text-center py-5">
+        <div style="width: 120px; height: 120px; background: rgba(22, 58, 138, 0.1); color: var(--vorq-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 50px; margin: 0 auto 20px auto;">
+            <i class="fas fa-shopping-basket"></i>
+        </div>
+        <h3 class="fw-bold mb-3">سلة المشتريات فارغة!</h3>
+        <p class="text-muted mb-4 fs-5">تصفح منتجاتنا واكتشف أفضل العروض والأسعار الحصرية.</p>
+        <a href="@Url.Action("Index", "Product")" class="btn-premium btn-premium-yellow px-5 py-3 fs-5">ابدأ التسوق الآن</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            renderCart();
+        });
+
+        function renderCart() {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+
+            if(cart.length === 0) {
+                $('#cartContainer').hide();
+                $('#emptyCartState').show();
+                return;
+            }
+
+            $('#cartContainer').show();
+            $('#emptyCartState').hide();
+
+            // Fetch latest prices and stock from server to prevent local manipulation
+            $.ajax({
+                url: '/Cart/GetCartDetails',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(cart.map(i => ({ Id: i.Id, Qty: i.Qty, ColorName: i.ColorName, ColorHex: i.ColorHex }))),
+                success: function(latestItems) {
+                    let tbody = '';
+                    let subTotal = 0;
+
+                    latestItems.forEach((item, index) => {
+                        let itemTotal = item.price * item.qty;
+                        subTotal += itemTotal;
+
+                        let colorBadge = item.colorHex ? `<span class="badge bg-light text-dark border ms-2 d-inline-flex align-items-center gap-1"><span style="width:10px;height:10px;border-radius:50%;background-color:${item.colorHex};"></span> ${item.colorName}</span>` : '';
+
+                        tbody += `
+                            <tr>
+                                <td class="text-start">
+                                    <div class="d-flex align-items-center gap-3 p-2">
+                                        <img src="/${item.image}" style="width:60px; height:60px; object-fit:cover; border-radius:8px;">
+                                        <div>
+                                            <a href="/Product/Details/${item.id}" class="fw-bold text-decoration-none text-dark d-block">${item.name}</a>
+                                            ${colorBadge}
+                                            ${item.stock < item.qty ? `<small class="text-danger d-block mt-1">الكمية المتاحة: ${item.stock}</small>` : ''}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="fw-bold text-muted">${item.price.toFixed(2)} ج.م</td>
+                                <td style="width: 150px;">
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="updateQty(${index}, -1)">-</button>
+                                        <input type="text" class="form-control text-center fw-bold bg-light" value="${item.qty}" readonly>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="updateQty(${index}, 1)" ${item.qty >= item.stock ? 'disabled' : ''}>+</button>
+                                    </div>
+                                </td>
+                                <td class="fw-bold text-success">${itemTotal.toFixed(2)} ج.م</td>
+                                <td>
+                                    <button class="btn btn-sm btn-light text-danger rounded-circle shadow-sm" onclick="removeItem(${index})"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+
+                        // Update local cart with latest verified stock/price
+                        cart[index].Qty = item.qty;
+                        cart[index].Price = item.price;
+                    });
+
+                    $('#cartTableBody').html(tbody);
+
+                    let tax = subTotal * 0.14;
+                    let grand = subTotal + tax;
+
+                    $('#subTotal').text(subTotal.toFixed(2) + ' ج.م');
+                    $('#taxAmount').text(tax.toFixed(2) + ' ج.م');
+                    $('#grandTotal').text(grand.toFixed(2) + ' ج.م');
+
+                    localStorage.setItem('vorqCart', JSON.stringify(cart));
+                    updateCartBadge();
+                }
+            });
+        }
+
+        function updateQty(index, change) {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            if(cart[index]) {
+                let newQty = cart[index].Qty + change;
+                if(newQty > 0) {
+                    cart[index].Qty = newQty;
+                    localStorage.setItem('vorqCart', JSON.stringify(cart));
+                    renderCart();
+                }
+            }
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('vorqCart', JSON.stringify(cart));
+            renderCart();
+        }
+    </script>
+}

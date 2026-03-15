@@ -1,0 +1,143 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Banner/Edit.cshtml -->
+@model Vorq.Models.Banner
+@{
+    ViewData["Title"] = "تعديل إعلان";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">تعديل الإعلان</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة
+    </a>
+</div>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ImageDesktop" />
+    <input type="hidden" asp-for="ImageMobile" />
+    <input type="hidden" asp-for="MerchantId" />
+    <input type="hidden" asp-for="ApprovalStatus" />
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">محتوى الإعلان والتوجيه</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Title" class="form-label fw-bold">العنوان الرئيسي</label>
+                        <input asp-for="Title" class="form-control bg-light border-0" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TitleEn" class="form-label fw-bold">العنوان (إنجليزي)</label>
+                        <input asp-for="TitleEn" class="form-control bg-light border-0" dir="ltr">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Subtitle" class="form-label fw-bold">النص الفرعي</label>
+                        <input asp-for="Subtitle" class="form-control bg-light border-0">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Priority" class="form-label fw-bold">أولوية العرض</label>
+                        <input asp-for="Priority" type="number" class="form-control bg-light border-0">
+                    </div>
+
+                    <div class="col-12 mt-4"><hr></div>
+                    <h6 class="fw-bold text-primary mb-2">إعدادات التوجيه</h6>
+
+                    <div class="col-md-4">
+                        <label asp-for="LinkType" class="form-label fw-bold">نوع التوجيه</label>
+                        <select asp-for="LinkType" id="linkTypeSelect" class="form-select bg-light border-0" onchange="toggleLinkInputs()">
+                            <option value="None">بدون توجيه</option>
+                            <option value="Product">منتج محدد</option>
+                            <option value="Category">قسم كامل</option>
+                            <option value="External">رابط خارجي</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">الوجهة</label>
+                        <div id="inputProduct" style="display:none;">
+                            <select name="LinkId" class="form-select bg-light border-0" asp-items="ViewBag.Products" id="productSelect" asp-for="LinkId">
+                                <option value="">-- اختر المنتج --</option>
+                            </select>
+                        </div>
+                        <div id="inputCategory" style="display:none;">
+                            <select name="LinkId" class="form-select bg-light border-0" asp-items="ViewBag.Categories" id="categorySelect" asp-for="LinkId">
+                                <option value="">-- اختر القسم --</option>
+                            </select>
+                        </div>
+                        <div id="inputExternal" style="display:none;">
+                            <input type="text" name="LinkId" id="externalInput" class="form-control bg-light border-0" asp-for="LinkId" dir="ltr">
+                        </div>
+                        <div id="inputNone">
+                            <input type="text" class="form-control bg-light border-0 text-muted" value="لا يوجد توجيه" disabled>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="premium-card text-center">
+                <h5 class="fw-bold mb-3 border-bottom pb-2 text-start">صور الإعلان (لتغييرها فقط)</h5>
+                <div class="mb-4 text-start">
+                    <label class="form-label fw-bold small text-muted">صورة Desktop</label>
+                    <img src="~/@Model.ImageDesktop" class="img-fluid rounded mb-2 border" style="max-height: 100px; object-fit: cover;">
+                    <input type="file" name="desktopFile" class="form-control bg-light border-0" accept="image/*">
+                </div>
+                <div class="mb-2 text-start">
+                    <label class="form-label fw-bold small text-muted">صورة Mobile</label>
+                    <img src="~/@Model.ImageMobile" class="img-fluid rounded mb-2 border" style="max-height: 100px; object-fit: cover;">
+                    <input type="file" name="mobileFile" class="form-control bg-light border-0" accept="image/*">
+                </div>
+            </div>
+
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">فترة العرض وحالة التفعيل</h5>
+                <div class="mb-3">
+                    <label asp-for="StartDate" class="form-label fw-bold small text-muted">من تاريخ</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="EndDate" class="form-label fw-bold small text-muted">إلى تاريخ</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive">
+                    <label class="form-check-label fw-bold ms-2" asp-for="IsActive">تفعيل الإعلان</label>
+                </div>
+                <button type="submit" class="btn-premium w-100 justify-content-center">
+                    <i class="fas fa-save me-2"></i> حفظ التعديلات
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function toggleLinkInputs() {
+            var type = document.getElementById('linkTypeSelect').value;
+            document.getElementById('inputProduct').style.display = 'none';
+            document.getElementById('inputCategory').style.display = 'none';
+            document.getElementById('inputExternal').style.display = 'none';
+            document.getElementById('inputNone').style.display = 'none';
+
+            document.getElementById('productSelect').disabled = true;
+            document.getElementById('categorySelect').disabled = true;
+            document.getElementById('externalInput').disabled = true;
+
+            if (type === 'Product') {
+                document.getElementById('inputProduct').style.display = 'block';
+                document.getElementById('productSelect').disabled = false;
+            } else if (type === 'Category') {
+                document.getElementById('inputCategory').style.display = 'block';
+                document.getElementById('categorySelect').disabled = false;
+            } else if (type === 'External') {
+                document.getElementById('inputExternal').style.display = 'block';
+                document.getElementById('externalInput').disabled = false;
+            } else {
+                document.getElementById('inputNone').style.display = 'block';
+            }
+        }
+        toggleLinkInputs();
+    </script>
+}

@@ -1,0 +1,146 @@
+﻿<!-- مسار الملف: Views/Product/Index.cshtml -->
+@model IEnumerable<Vorq.Models.Product>
+@{
+    ViewData["Title"] = "كتالوج المنتجات";
+    var categories = ViewBag.Categories as List<Vorq.Models.Category>;
+    var merchants = ViewBag.AvailableMerchants as List<string>;
+    var wishlistIds = ViewBag.WishlistIds as List<int> ?? new List<int>();
+}
+
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="premium-card position-sticky" style="top: 100px;">
+                <h5 class="fw-bold mb-4 border-bottom pb-2"><i class="fas fa-filter text-primary me-2"></i> تصفية النتائج</h5>
+
+                <form method="get" action="@Url.Action("Index")">
+                    <input type="hidden" name="query" value="@ViewBag.SearchQuery" />
+
+                    <!-- Categories Filter -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted mb-3">الأقسام</h6>
+                        <div class="list-group list-group-flush border-0">
+                            <a href="@Url.Action("Index")" class="list-group-item list-group-item-action border-0 bg-transparent px-0 @(ViewBag.CategoryId == null ? "text-primary fw-bold" : "")">
+                                <i class="fas fa-angle-left ms-2 small"></i> جميع الأقسام
+                            </a>
+                            @if (categories != null)
+                            {
+                                foreach (var cat in categories)
+                                {
+                                    <a href="@Url.Action("Index", new { categoryId = cat.Id, query = ViewBag.SearchQuery })" class="list-group-item list-group-item-action border-0 bg-transparent px-0 @(ViewBag.CategoryId == cat.Id ? "text-primary fw-bold" : "")">
+                                        <i class="fas fa-angle-left ms-2 small"></i> @cat.Name
+                                    </a>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Price Filter -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted mb-3">نطاق السعر</h6>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="number" name="minPrice" class="form-control bg-light border-0 text-center" placeholder="من" value="@Context.Request.Query["minPrice"]">
+                            <span class="text-muted">-</span>
+                            <input type="number" name="maxPrice" class="form-control bg-light border-0 text-center" placeholder="إلى" value="@Context.Request.Query["maxPrice"]">
+                        </div>
+                    </div>
+
+                    <!-- Merchants Filter -->
+                    @if (merchants != null && merchants.Any())
+                    {
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-muted mb-3">المتاجر والتجار</h6>
+                            <div style="max-height: 150px; overflow-y: auto;">
+                                @foreach (var merchant in merchants)
+                                {
+                                    bool isChecked = Context.Request.Query["merchants"].Contains(merchant);
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="merchants" value="@merchant" id="m_@merchant.Replace(" ", "")" @(isChecked ? "checked" : "")>
+                                        <label class="form-check-label" for="m_@merchant.Replace(" ", "")">@merchant</label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn-premium w-100 justify-content-center">
+                        تطبيق الفلاتر
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-light w-100 mt-2 fw-bold">إعادة ضبط</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0">
+                    @(ViewBag.CategoryName ?? "جميع المنتجات")
+                    @if (!string.IsNullOrEmpty(ViewBag.SearchQuery))
+                    {
+                        <span class="text-muted fs-5"> (نتائج بحث: @ViewBag.SearchQuery)</span>
+                    }
+                </h4>
+
+                <div class="d-flex align-items-center gap-2">
+                    <label class="text-muted fw-bold text-nowrap">ترتيب حسب:</label>
+                    <select class="form-select bg-light border-0" onchange="window.location.href=this.value" style="width: auto;">
+                        <option value="@Url.Action("Index", new { sort = "newest", categoryId = ViewBag.CategoryId, query = ViewBag.SearchQuery })" selected="@(ViewBag.CurrentSort == "newest")">الأحدث</option>
+                        <option value="@Url.Action("Index", new { sort = "price_asc", categoryId = ViewBag.CategoryId, query = ViewBag.SearchQuery })" selected="@(ViewBag.CurrentSort == "price_asc")">السعر: من الأقل للأعلى</option>
+                        <option value="@Url.Action("Index", new { sort = "price_desc", categoryId = ViewBag.CategoryId, query = ViewBag.SearchQuery })" selected="@(ViewBag.CurrentSort == "price_desc")">السعر: من الأعلى للأقل</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                @foreach (var product in Model)
+                {
+                    bool isWishlisted = wishlistIds.Contains(product.Id);
+                    <div class="col">
+                        <div class="product-card">
+                            <div class="product-img-wrapper">
+                                <img src="~/@product.ImageUrl" alt="@product.Name">
+                                <div class="product-actions">
+                                    <button type="button" class="btn-icon" onclick="addToWishlist(@product.Id, this)" title="إضافة للمفضلة">
+                                        <i class="@(isWishlisted ? "fas text-danger" : "far") fa-heart"></i>
+                                    </button>
+                                    <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="btn-icon" title="التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-category">@product.Category?.Name</div>
+                                <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="product-title">@product.Name</a>
+                                <small class="text-muted mb-2 d-block"><i class="fas fa-store text-warning"></i> @(product.Merchant?.ShopName ?? "Vorq")</small>
+
+                                <div class="product-price-row mt-auto">
+                                    <div>
+                                        <div class="price-current">@product.Price.ToString("N2") <small class="fs-6 text-muted">ج.م</small></div>
+                                        @if (product.OldPrice.HasValue && product.OldPrice > product.Price)
+                                        {
+                                            <div class="price-old">@product.OldPrice?.ToString("N2") ج.م</div>
+                                        }
+                                    </div>
+                                    <button type="button" class="btn btn-light rounded-circle text-primary border shadow-sm" style="width: 40px; height:40px;" onclick="addToCartQuick('@product.Id', '@product.Name', @product.Price, '@product.ImageUrl')" title="أضف للسلة">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="premium-card text-center py-5 mt-3">
+                    <i class="fas fa-search fs-1 text-muted mb-3"></i>
+                    <h5 class="fw-bold">لم نتمكن من العثور على منتجات!</h5>
+                    <p class="text-muted">حاول تغيير كلمات البحث أو تخفيف فلاتر التصفية.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

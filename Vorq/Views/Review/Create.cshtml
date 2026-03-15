@@ -1,0 +1,78 @@
+﻿<!-- مسار الملف: Views/Review/Create.cshtml -->
+@model Vorq.Models.ProductReview
+@{
+    ViewData["Title"] = "إضافة تقييم";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">تقييم المنتج</h3>
+                <a href="@Url.Action("Details", "Product", new { id = Model.ProductId })" class="btn btn-light border fw-bold text-muted">
+                    <i class="fas fa-arrow-right"></i> عودة
+                </a>
+            </div>
+
+            <div class="premium-card text-center py-5">
+                <h4 class="fw-bold text-primary mb-2">@ViewBag.ProductName</h4>
+                <p class="text-muted mb-4">ما هو رأيك في هذا المنتج؟</p>
+
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="ProductId" />
+                    <input type="hidden" asp-for="Rating" id="ratingValue" value="5" />
+
+                    <!-- Interactive Stars -->
+                    <div class="mb-4" id="starContainer" style="font-size: 40px; color: var(--vorq-yellow); cursor: pointer;">
+                        <i class="fas fa-star star-btn" data-val="1"></i>
+                        <i class="fas fa-star star-btn" data-val="2"></i>
+                        <i class="fas fa-star star-btn" data-val="3"></i>
+                        <i class="fas fa-star star-btn" data-val="4"></i>
+                        <i class="fas fa-star star-btn" data-val="5"></i>
+                    </div>
+
+                    <div class="mb-4 text-start">
+                        <label asp-for="Comment" class="form-label fw-bold">اكتب تعليقك وتجربتك (مطلوب)</label>
+                        <textarea asp-for="Comment" class="form-control bg-light border-0 p-3" rows="4" required placeholder="شاركنا رأيك بصراحة لمساعدة العملاء الآخرين..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5">
+                        <i class="fas fa-paper-plane me-2"></i> إرسال التقييم
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const stars = document.querySelectorAll('.star-btn');
+        const ratingInput = document.getElementById('ratingValue');
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                let val = this.getAttribute('data-val');
+                ratingInput.value = val;
+
+                stars.forEach(s => {
+                    if(parseInt(s.getAttribute('data-val')) <= val) {
+                        s.classList.remove('far');
+                        s.classList.add('fas');
+                    } else {
+                        s.classList.remove('fas');
+                        s.classList.add('far');
+                        s.style.color = '#ccc';
+                    }
+                });
+
+                // Reset color for active stars
+                stars.forEach(s => {
+                    if(parseInt(s.getAttribute('data-val')) <= val) {
+                        s.style.color = 'var(--vorq-yellow)';
+                    }
+                });
+            });
+        });
+    </script>
+}

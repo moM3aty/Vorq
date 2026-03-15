@@ -1,0 +1,83 @@
+﻿<!-- مسار الملف: Views/Home/MerchantLanding.cshtml -->
+@{
+    ViewData["Title"] = "انضم كتاجر";
+}
+
+<!-- Hero Section -->
+<div class="bg-gradient text-white py-5" style="background: linear-gradient(135deg, var(--bg-dark, #0b1120), var(--vorq-blue)); border-bottom: 5px solid var(--vorq-yellow);">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 text-center text-lg-end">
+                <div class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 fs-6">
+                    <i class="fas fa-rocket me-1"></i> بوابتك نحو تجارة إلكترونية أوسع
+                </div>
+                <h1 class="fw-bold display-4 mb-4" style="line-height: 1.4;">انضم لمنصة <span style="color: var(--vorq-yellow);">Vorq</span> وضاعف مبيعاتك اليوم!</h1>
+                <p class="fs-5 text-white-50 mb-5">افتح متجرك الإلكتروني مجاناً وابدأ بعرض منتجاتك لملايين العملاء، مع أدوات إدارة احترافية ونظام محفظة يضمن لك أرباحك بسلاسة وسرعة.</p>
+
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    <a href="@Url.Action("Signup", "Account")" class="btn-premium btn-premium-yellow px-5 py-3 fs-5">
+                        <i class="fas fa-store me-2"></i> سجل كتاجر الآن
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <!-- Mockup / Illustration Placeholder -->
+                <div class="p-4 bg-white rounded-4 shadow-lg text-dark text-center position-relative" style="transform: rotate(2deg);">
+                    <div style="position: absolute; top:-20px; right:-20px; width:60px; height:60px; background:var(--vorq-yellow); border-radius:50%; z-index:-1;"></div>
+                    <i class="fas fa-chart-line text-primary mb-3" style="font-size: 80px;"></i>
+                    <h3 class="fw-bold">لوحة تحكم ذكية</h3>
+                    <img src="https://ui-avatars.com/api/?name=Dashboard&background=f4f7fe&color=163A8A&size=300" alt="Dashboard" class="img-fluid rounded border mt-3 w-100" style="opacity: 0.8;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5 mt-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">لماذا تختار البيع عبر <span class="text-primary">Vorq</span>؟</h2>
+        <p class="text-muted fs-5 mt-2">نوفر لك بيئة تجارية متكاملة تلبي كافة احتياجاتك</p>
+    </div>
+
+    <div class="row g-4 mt-3 text-center">
+        <div class="col-md-4">
+            <div class="premium-card h-100 border-0 shadow-sm py-5">
+                <div class="icon-circle mx-auto mb-4" style="width: 80px; height: 80px; background: rgba(22, 58, 138, 0.1); color: var(--vorq-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h4 class="fw-bold">وصول لعملاء أكثر</h4>
+                <p class="text-muted mt-3">استفد من الزيارات اليومية العالية للمنصة واعرض منتجاتك أمام قاعدة عملاء ضخمة ومستهدفة.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card h-100 border-0 shadow-sm py-5">
+                <div class="icon-circle mx-auto mb-4" style="width: 80px; height: 80px; background: rgba(255, 208, 0, 0.2); color: var(--vorq-yellow-hover); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px;">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h4 class="fw-bold">محفظة مالية سريعة</h4>
+                <p class="text-muted mt-3">نظام مالي شفاف، تضاف أرباحك تلقائياً لمحفظتك فور إتمام الطلبات، مع سهولة سحب الأرصدة.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card h-100 border-0 shadow-sm py-5">
+                <div class="icon-circle mx-auto mb-4" style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px;">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h4 class="fw-bold">سوق الطلبات الخاصة</h4>
+                <p class="text-muted mt-3">شارك في المناقصات وقدم عروض أسعار للعملاء الذين يبحثون عن كميات جملة أو منتجات مخصصة.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="container pb-5 mb-5">
+    <div class="premium-card bg-light border-0 text-center py-5 rounded-4 mt-4">
+        <h3 class="fw-bold mb-3">هل أنت مستعد لتنمية أعمالك؟</h3>
+        <p class="text-muted mb-4 fs-5">خطوات بسيطة تفصلك عن إطلاق متجرك وعرض منتجاتك.</p>
+        <a href="@Url.Action("Signup", "Account")" class="btn-premium px-5 py-3 fs-5 rounded-pill shadow">
+            افتح متجرك مجاناً <i class="fas fa-arrow-left ms-2"></i>
+        </a>
+    </div>
+</div>

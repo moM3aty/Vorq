@@ -1,0 +1,140 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Requests/Details.cshtml -->
+@model Vorq.Models.DealRequest
+@{
+    ViewData["Title"] = "تفاصيل طلب العميل";
+    var myOffer = ViewBag.MyOffer as Vorq.Models.MerchantOffer;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">طلب: @Model.ProductName</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> العودة للسوق
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Customer Request Info -->
+    <div class="col-lg-5">
+        <div class="premium-card h-100">
+            <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-info-circle text-primary me-2"></i> تفاصيل احتياج العميل</h5>
+            <ul class="list-group list-group-flush text-start">
+                <li class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted">الكمية المطلوبة:</span>
+                    <span class="fw-bold fs-4">@Model.TargetQuantity</span>
+                </li>
+                <li class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted">السعر الإجمالي المستهدف:</span>
+                    <span class="fw-bold text-success fs-4">@Model.DealPrice.ToString("N2") ج.م</span>
+                </li>
+                <li class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                    <span class="text-muted">موقع التسليم المطلوب:</span>
+                    <span class="fw-bold"><i class="fas fa-map-marker-alt text-danger me-1"></i> @Model.Location</span>
+                </li>
+                <li class="list-group-item bg-transparent border-0 px-0 mt-3 text-center">
+                    @if(Model.Status == "Completed")
+                    {
+                        <div class="alert alert-success border-0 fw-bold mb-0"><i class="fas fa-check-double"></i> تمت ترسية هذا الطلب بنجاح</div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning border-0 fw-bold text-dark mb-0"><i class="fas fa-clock"></i> لا يزال الطلب مفتوحاً لتلقي العروض</div>
+                    }
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Offer & Chat Area -->
+    <div class="col-lg-7">
+        @if (myOffer == null)
+        {
+            <!-- Form to Submit Offer -->
+            <div class="premium-card h-100 bg-light">
+                <h5 class="fw-bold mb-4"><i class="fas fa-gavel text-warning me-2"></i> تقديم عرض سعر</h5>
+                <form asp-action="SubmitOffer" method="post">
+                    <input type="hidden" name="requestId" value="@Model.Id" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">سعرك الإجمالي للكمية كاملة <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" name="price" class="form-control border-0 shadow-sm" step="0.01" required placeholder="مثال: @Model.DealPrice">
+                            <span class="input-group-text border-0 bg-white shadow-sm text-muted">ج.م</span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">تفاصيل العرض / ملاحظات للتوصيل</label>
+                        <textarea name="notes" class="form-control border-0 shadow-sm" rows="3" placeholder="مثال: يمكنني توفير المنتج بنفس المواصفات المطلوبة خلال 48 ساعة..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5" onclick="return confirm('هل أنت متأكد من تقديم هذا العرض؟ لا يمكن التراجع بعد الإرسال.');">
+                        <i class="fas fa-paper-plane me-2"></i> إرسال العرض للعميل
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <!-- View Submitted Offer -->
+            <div class="premium-card mb-4 text-center @(myOffer.IsAccepted ? "border-success" : "")" style="@(myOffer.IsAccepted ? "border: 2px solid;" : "")">
+                <h5 class="fw-bold border-bottom pb-2 mb-3 text-start">حالة عرضك</h5>
+                <h2 class="fw-bold text-primary mb-1">@myOffer.OfferPrice.ToString("N2") <small class="fs-6 text-muted">ج.م</small></h2>
+                <p class="text-muted small">@myOffer.Notes</p>
+                
+                @if(myOffer.IsAccepted)
+                {
+                    <div class="badge bg-success fs-6 px-4 py-2 rounded-pill mt-2"><i class="fas fa-trophy text-warning"></i> مبروك! لقد وافق العميل على عرضك</div>
+                }
+                else if(Model.Status == "Completed")
+                {
+                    <div class="badge bg-danger fs-6 px-4 py-2 rounded-pill mt-2"><i class="fas fa-times"></i> تم إرساء الطلب لتاجر آخر</div>
+                }
+                else
+                {
+                    <div class="badge bg-warning text-dark fs-6 px-4 py-2 rounded-pill mt-2"><i class="fas fa-hourglass-half"></i> بانتظار رد العميل</div>
+                }
+            </div>
+
+            <!-- Chat with Customer (Only if accepted) -->
+            @if(myOffer.IsAccepted)
+            {
+                <div class="premium-card">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-comments text-info me-2"></i> المحادثة مع العميل لإتمام الصفقة</h5>
+                    
+                    <div class="chat-box bg-light rounded-3 p-3 mb-3" style="height: 300px; overflow-y: auto;">
+                        @foreach(var msg in Model.Messages)
+                        {
+                            <!-- Note: in Merchant controller, IsAdmin=true is used to mark the merchant's own message in this context -->
+                            if(msg.IsAdmin)
+                            {
+                                <div class="mb-3 text-end">
+                                    <div class="d-inline-block text-white p-2 rounded-3" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)); max-width: 80%; border-top-right-radius: 0;">
+                                        @msg.Message
+                                    </div>
+                                    <div class="small text-muted mt-1">أنت - @msg.CreatedAt.ToString("hh:mm tt")</div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3 text-start">
+                                    <div class="d-inline-block bg-white border p-2 rounded-3" style="max-width: 80%; border-top-left-radius: 0;">
+                                        @msg.Message
+                                    </div>
+                                    <div class="small text-muted mt-1">العميل - @msg.CreatedAt.ToString("hh:mm tt")</div>
+                                </div>
+                            }
+                        }
+                        @if(!Model.Messages.Any()){ <div class="text-center text-muted mt-5">يمكنك الآن التحدث مع العميل للاتفاق على التسليم...</div> }
+                    </div>
+                    
+                    <form asp-action="SendReply" method="post">
+                        <input type="hidden" name="requestId" value="@Model.Id" />
+                        <div class="input-group">
+                            <input type="text" name="message" class="form-control border-0 bg-light" placeholder="اكتب رسالتك للعميل هنا..." required>
+                            <button type="submit" class="btn btn-primary fw-bold px-4"><i class="fas fa-paper-plane"></i> إرسال</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        }
+    </div>
+</div>

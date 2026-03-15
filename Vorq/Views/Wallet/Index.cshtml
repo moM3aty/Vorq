@@ -1,0 +1,107 @@
+﻿<!-- مسار الملف: Views/Wallet/Index.cshtml -->
+@model IEnumerable<Vorq.Models.WalletTransaction>
+@{
+    ViewData["Title"] = "محفظتي الرقمية";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="fas fa-wallet text-primary me-2"></i> محفظتي الرقمية</h3>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <!-- Balance Card -->
+            <div class="premium-card text-white h-100 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)); border-radius: 20px;">
+                <i class="fas fa-wallet position-absolute" style="font-size: 150px; opacity: 0.1; left: -20px; bottom: -20px;"></i>
+                <div class="position-relative z-index-1 p-3">
+                    <h5 class="text-white-50 fw-bold mb-3">الرصيد المتاح للاستخدام</h5>
+                    <h1 class="fw-bold mb-4" style="font-size: 3.5rem;">@ViewBag.Balance.ToString("N2") <small class="fs-5 fw-normal">ج.م</small></h1>
+
+                    <a href="@Url.Action("TopUp")" class="btn btn-warning fw-bold text-dark px-4 py-2" style="border-radius: 12px;">
+                        <i class="fas fa-plus-circle me-2"></i> شحن الرصيد
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <!-- Info Card -->
+            <div class="premium-card h-100 d-flex flex-column justify-content-center bg-light border-0">
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-info-circle me-2"></i> كيف تستخدم المحفظة؟</h5>
+                <ul class="text-muted mb-0 lh-lg">
+                    <li>يمكنك الدفع مباشرة وبسرعة فائقة عند الشراء من المتجر باستخدام رصيد المحفظة.</li>
+                    <li>يتم إرجاع أموال المرتجعات أو الطلبات الملغاة فوراً إلى محفظتك كـ "استرداد".</li>
+                    <li>يمكنك شحن رصيدك عبر التحويلات البنكية لاستخدامه في أي وقت وبدون رسوم إضافية.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions History -->
+    <div class="premium-card">
+        <h4 class="fw-bold mb-4 border-bottom pb-2"><i class="fas fa-list text-muted me-2"></i> سجل الحركات المالية</h4>
+
+        <div class="table-responsive">
+            <table class="premium-table text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>رقم الحركة</th>
+                        <th>التاريخ والوقت</th>
+                        <th>نوع العملية</th>
+                        <th>البيان</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        bool isPositive = item.Amount > 0 || item.Type == "Deposit" || item.Type == "Refund";
+                        <tr>
+                            <td class="text-muted small">#@item.Id</td>
+                            <td class="text-muted small" dir="ltr">@item.TransactionDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                @if (item.Type == "Deposit")
+                                {
+                                    <span class="badge-premium badge-success"><i class="fas fa-arrow-down"></i> إيداع</span>
+                                }
+                                else if (item.Type == "Refund")
+                                {
+
+                                    <span class="badge-premium badge-info"><i class="fas fa-undo"></i> استرداد</span>
+                                }
+                                else if (item.Type == "Purchase")
+                                {
+
+                                    <span class="badge-premium badge-warning text-dark"><i class="fas fa-shopping-cart"></i> مشتريات</span>
+                                }
+                                else if (item.Type == "Deduction")
+                                {
+
+                                    <span class="badge-premium badge-danger"><i class="fas fa-arrow-up"></i> خصم</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge-premium badge-secondary">@item.Type</span>
+                                }
+                            </td>
+                            <td class="text-start" style="max-width: 250px;">@item.Description</td>
+                            <td class="fw-bold @(isPositive ? "text-success" : "text-danger")" dir="ltr">
+                                @(isPositive ? "+" : "")@item.Amount.ToString("N2") ج.م
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fas fa-receipt fs-1 mb-3"></i>
+                                <p>لا توجد حركات مالية سابقة في محفظتك.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

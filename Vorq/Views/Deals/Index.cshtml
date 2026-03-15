@@ -1,0 +1,80 @@
+﻿<!-- مسار الملف: Views/Deals/Index.cshtml -->
+@model IEnumerable<Vorq.Models.GroupDeal>
+@{
+    ViewData["Title"] = "عروض وصفقات اليوم";
+}
+
+<!-- Hero Deals Banner -->
+<div class="bg-gradient py-5 mb-5" style="background: linear-gradient(135deg, var(--vorq-blue), #1e3a8a); color: white; border-bottom: 4px solid var(--vorq-yellow);">
+    <div class="container text-center py-4">
+        <h1 class="fw-bold mb-3 display-5"><i class="fas fa-percentage text-warning me-2"></i> أقوى العروض والتخفيضات</h1>
+        <p class="fs-5 text-white-50">اكتشف صفقات حصرية لفترة محدودة، تسوق الآن قبل انتهاء الكمية!</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var deal in Model)
+        {
+            <div class="col">
+                <div class="premium-card h-100 position-relative border-0 shadow overflow-hidden p-0">
+
+                    <!-- Deal Badge -->
+                    <div class="position-absolute top-0 end-0 bg-danger text-white px-3 py-2 fw-bold" style="z-index: 2; border-bottom-left-radius: 16px;">
+                        @(deal.IsPercentage ? $"خصم {deal.DiscountValue}%" : $"توفير {deal.DiscountValue} ج.م")
+                    </div>
+
+                    <!-- Image Header -->
+                    <div class="bg-light d-flex align-items-center justify-content-center p-4" style="height: 200px;">
+                        @if (deal.Product != null)
+                        {
+                            <img src="~/@deal.Product.ImageUrl" alt="@deal.Title" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                        }
+                        else if (deal.Category != null)
+                        {
+                            <i class="@(deal.Category.IconClass ?? "fas fa-tags") text-primary" style="font-size: 80px; opacity: 0.5;"></i>
+                        }
+                    </div>
+
+                    <!-- Deal Content -->
+                    <div class="p-4 d-flex flex-column" style="height: calc(100% - 200px);">
+                        <h4 class="fw-bold text-primary mb-2">@deal.Title</h4>
+                        <p class="text-muted small mb-3">
+                            @if (deal.Product != null)
+                            {
+                                <span>ينطبق على: @deal.Product.Name</span>
+                            }
+                            else if (deal.Category != null)
+                            {
+
+                                <span>ينطبق على قسم: @deal.Category.Name بالكامل</span>
+                            }
+                        </p>
+
+                        <div class="mt-auto pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted small fw-bold"><i class="fas fa-clock text-warning"></i> ينتهي في:</span>
+                                <span class="fw-bold text-danger" dir="ltr">@deal.EndDate.ToString("dd MMM, hh:mm tt")</span>
+                            </div>
+                            <a href="@Url.Action("Details", "Deals", new { id = deal.Id })" class="btn-premium w-100 justify-content-center py-2">
+                                عرض التفاصيل واستغلال العرض
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <div style="width: 100px; height: 100px; background: rgba(22, 58, 138, 0.1); color: var(--vorq-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto;">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <h3 class="fw-bold mb-2">لا توجد عروض نشطة حالياً</h3>
+                <p class="text-muted fs-5">ترقبوا أقوى الخصومات قريباً، أو يمكنكم تصفح منتجاتنا المميزة.</p>
+                <a href="@Url.Action("Index", "Product")" class="btn btn-outline-primary fw-bold px-4 rounded-pill mt-3">تصفح الكتالوج</a>
+            </div>
+        }
+    </div>
+</div>

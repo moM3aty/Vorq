@@ -1,0 +1,52 @@
+﻿<!-- مسار الملف: Views/Wallet/TopUp.cshtml -->
+@{
+    ViewData["Title"] = "شحن المحفظة";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">شحن الرصيد</h3>
+                <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+                    <i class="fas fa-arrow-right"></i> عودة لمحفظتي
+                </a>
+            </div>
+
+            <div class="premium-card py-5 px-4 text-center">
+                <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 20px auto;">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+
+                <h4 class="fw-bold mb-3">أضف رصيداً لمحفظتك</h4>
+                <p class="text-muted mb-4">رصيدك في المحفظة يسهل عليك الدفع السريع للطلبات المستقبلية دون الحاجة لإدخال بيانات بطاقتك في كل مرة.</p>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger border-0 rounded-3 mb-4 text-start"><i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]</div>
+                }
+
+                <form asp-action="TopUp" method="post">
+                    <div class="mb-4 text-start">
+                        <label class="form-label fw-bold">المبلغ المراد شحنه</label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" name="amount" class="form-control border-0 bg-light shadow-sm fw-bold text-center" step="1" min="50" required placeholder="500" id="topupAmount">
+                            <span class="input-group-text border-0 bg-white shadow-sm text-muted">ج.م</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-center mb-4">
+                        <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-bold" onclick="document.getElementById('topupAmount').value = 100">+100</button>
+                        <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-bold" onclick="document.getElementById('topupAmount').value = 500">+500</button>
+                        <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-bold" onclick="document.getElementById('topupAmount').value = 1000">+1000</button>
+                        <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-bold" onclick="document.getElementById('topupAmount').value = 2000">+2000</button>
+                    </div>
+
+                    <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5 shadow-sm">
+                        <i class="fas fa-credit-card me-2"></i> متابعة للدفع الآمن
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

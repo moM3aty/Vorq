@@ -1,0 +1,66 @@
+﻿<!-- مسار الملف: Views/Account/Login.cshtml -->
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    Layout = "_Layout"; // استخدام التخطيط العام
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+        <div class="col-lg-5 col-md-8">
+            <div class="premium-card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="bg-gradient text-center p-4 text-white" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light));">
+                    <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 15px auto;">
+                        <i class="fas fa-bolt text-warning"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">مرحباً بعودتك!</h3>
+                    <p class="text-white-50 mb-0">سجل دخولك لمتابعة التسوق أو إدارة متجرك</p>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger border-0 rounded-3 small fw-bold">
+                            <i class="fas fa-exclamation-circle me-1"></i> @ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-action="Login" method="post">
+                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small">رقم الهاتف</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-phone-alt"></i></span>
+                                <input type="text" name="phone" class="form-control bg-light border-0 py-2" required dir="ltr" placeholder="01xxxxxxxxx">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold text-muted small m-0">كلمة المرور</label>
+                                <a href="@Url.Action("ForgotPassword", "Account")" class="small text-decoration-none fw-bold" style="color: var(--vorq-blue);">نسيت كلمة المرور؟</a>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0 text-muted"><i class="fas fa-lock"></i></span>
+                                <input type="password" name="password" class="form-control bg-light border-0 py-2" required placeholder="••••••••">
+                            </div>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" name="rememberMe" value="true" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label text-muted small fw-bold" for="rememberMe">تذكرني على هذا الجهاز</label>
+                        </div>
+
+                        <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5 mb-4">
+                            تسجيل الدخول <i class="fas fa-sign-in-alt ms-2"></i>
+                        </button>
+
+                        <div class="text-center">
+                            <p class="text-muted small mb-0">ليس لديك حساب؟ <a href="@Url.Action("Signup", "Account")" class="fw-bold text-decoration-none" style="color: var(--vorq-blue);">أنشئ حساباً جديداً الآن</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

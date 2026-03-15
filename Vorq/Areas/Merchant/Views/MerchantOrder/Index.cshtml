@@ -1,0 +1,96 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/MerchantOrder/Index.cshtml -->
+@model IEnumerable<Vorq.Models.OrderItem>
+@{
+    ViewData["Title"] = "الطلبات الواردة";
+
+    // تجميع العناصر حسب الطلب لعرضها بشكل منظم
+    var groupedOrders = Model.GroupBy(oi => oi.Order).OrderByDescending(g => g.Key.OrderDate).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-shopping-bag text-primary me-2"></i> الطلبات الواردة لمنتجاتك</h4>
+</div>
+
+<!-- Tabs Filter -->
+<div class="premium-card mb-4 p-0 overflow-hidden">
+    <ul class="nav nav-pills nav-fill p-2 bg-light">
+        <li class="nav-item">
+            <a class="nav-link @(Context.Request.Query["status"] == "All" || string.IsNullOrEmpty(Context.Request.Query["status"]) ? "active fw-bold shadow-sm" : "text-muted")" href="@Url.Action("Index", new { status = "All" })">الكل</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Context.Request.Query["status"] == "Pending" ? "active fw-bold shadow-sm bg-warning text-dark" : "text-muted")" href="@Url.Action("Index", new { status = "Pending" })">بانتظار التأكيد / الشحن</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Context.Request.Query["status"] == "Delivered" ? "active fw-bold shadow-sm bg-success text-white" : "text-muted")" href="@Url.Action("Index", new { status = "Delivered" })">مكتملة ومسلمة</a>
+        </li>
+    </ul>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table align-middle text-center">
+            <thead>
+                <tr>
+                    <th>رقم الطلب</th>
+                    <th>التاريخ</th>
+                    <th>بيانات العميل</th>
+                    <th>قيمة منتجاتك</th>
+                    <th>حالة الطلب العام</th>
+                    <th>تفاصيل</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var orderGroup in groupedOrders)
+                {
+                    var order = orderGroup.Key;
+                    decimal myItemsTotal = orderGroup.Sum(oi => oi.UnitPrice * oi.Quantity);
+
+                    <tr>
+                        <td class="fw-bold">#@order.Id</td>
+                        <td class="text-muted small" dir="ltr">@order.OrderDate.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td class="text-start">
+                            <div class="fw-bold">@order.CustomerName</div>
+                            <div class="text-muted small"><i class="fas fa-map-marker-alt"></i> @order.Governorate, @order.City</div>
+                        </td>
+                        <td class="fw-bold text-success">@myItemsTotal.ToString("N2") ج.م</td>
+                        <td>
+                            @if (order.Status == "Pending" || order.Status == "AwaitingPayment")
+                            {
+                                <span class="badge-premium badge-warning text-dark"><i class="fas fa-clock"></i> @order.Status</span>
+                            }
+                            else if (order.Status == "Delivered")
+                            {
+
+                                <span class="badge-premium badge-success"><i class="fas fa-check-double"></i> مكتمل</span>
+                            }
+                            else if (order.Status == "Cancelled")
+                            {
+
+                                <span class="badge-premium badge-danger"><i class="fas fa-times"></i> ملغي</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-info">@order.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@Url.Action("Details", new { orderId = order.Id })" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                                عرض العناصر <i class="fas fa-eye ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!groupedOrders.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="fas fa-box-open fs-1 mb-3"></i>
+                            <p>لا توجد طلبات واردة مطابقة للفلتر.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

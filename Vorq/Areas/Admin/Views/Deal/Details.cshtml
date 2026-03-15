@@ -1,0 +1,131 @@
+﻿<!-- مسار الملف: Views/Deals/Details.cshtml -->
+@model Vorq.Models.GroupDeal
+@{
+    ViewData["Title"] = Model.Title;
+    var products = ViewBag.IncludedProducts as List<Vorq.Models.Product>;
+}
+
+<div class="bg-gradient text-white py-5 mb-5" style="background: linear-gradient(135deg, var(--bg-dark), var(--vorq-blue)); border-bottom: 4px solid var(--vorq-yellow);">
+    <div class="container text-center">
+        <h1 class="fw-bold display-5 mb-3">@Model.Title</h1>
+        <p class="fs-5 text-white-50 mb-0">@(Model.IsPercentage ? $"وفر الآن {Model.DiscountValue}% على المنتجات المشمولة بالعرض" : $"وفر الآن {Model.DiscountValue} ج.م على مشترياتك!")</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4 mb-5">
+        <!-- Deal Info -->
+        <div class="col-lg-4">
+            <div class="premium-card h-100 position-sticky" style="top: 100px;">
+                <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fas fa-info-circle text-primary me-2"></i> تفاصيل الصفقة</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between">
+                        <span class="text-muted">الخصم:</span>
+                        <span class="fw-bold text-success fs-5">@(Model.IsPercentage ? $"{Model.DiscountValue}%" : $"{Model.DiscountValue} ج.م")</span>
+                    </li>
+                    <li class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between">
+                        <span class="text-muted">تاريخ الانتهاء:</span>
+                        <span class="fw-bold text-danger" dir="ltr">@Model.EndDate.ToString("dd MMM yyyy")</span>
+                    </li>
+                    <li class="list-group-item bg-transparent border-0 px-0 d-flex justify-content-between">
+                        <span class="text-muted">المشمول:</span>
+                        <span class="fw-bold text-wrap text-end" style="max-width: 60%;">
+                            @(Model.Product != null ? $"المنتج: {Model.Product.Name}" : Model.Category != null ? $"قسم: {Model.Category.Name}" : "غير محدد")
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="bg-light rounded-3 p-3 text-center border">
+                    <p class="text-muted small fw-bold mb-2">الوقت المتبقي لانتهاء العرض</p>
+                    <h3 class="fw-bold text-danger mb-0" dir="ltr" id="countdownTimer">--:--:--</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="col-lg-8">
+            <h4 class="fw-bold mb-4">المنتجات المشمولة بالخصم</h4>
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                @if (products != null && products.Any())
+                {
+                    foreach (var product in products)
+                    {
+                        <div class="col">
+                            <div class="product-card h-100">
+                                <div class="product-img-wrapper">
+                                    <img src="~/@product.ImageUrl" alt="@product.Name">
+                                    <div class="product-actions">
+                                        <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="btn-icon"><i class="fas fa-eye"></i></a>
+                                    </div>
+                                    <!-- Sale Badge on Product -->
+                                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 px-2 py-1 shadow-sm">تخفيض العرض</span>
+                                </div>
+                                <div class="product-info">
+                                    <div class="product-category">@product.Category?.Name</div>
+                                    <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="product-title">@product.Name</a>
+                                    <small class="text-muted d-block mb-2"><i class="fas fa-store text-warning"></i> @(product.Merchant?.ShopName ?? "Vorq")</small>
+
+                                    <div class="product-price-row mt-auto">
+                                        <div>
+                                            <div class="price-current text-success">@product.Price.ToString("N2") <small class="fs-6 text-muted">ج.م</small></div>
+                                            @if (product.OldPrice.HasValue && product.OldPrice > product.Price)
+                                            {
+                                                <div class="price-old">@product.OldPrice?.ToString("N2") ج.م</div>
+                                            }
+                                        </div>
+                                        <button type="button" class="btn btn-light rounded-circle text-primary border shadow-sm" style="width: 40px; height:40px;" onclick="addToCartQuick('@product.Id', '@product.Name', @product.Price, '@product.ImageUrl')" title="أضف للسلة">
+                                            <i class="fas fa-cart-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-box-open fs-1 text-muted mb-3"></i>
+                        <p class="text-muted fs-5">نعتذر، يبدو أن المنتجات المشمولة بهذا العرض قد نفدت أو غير متاحة حالياً.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addToCartQuick(id, name, price, image) {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            let existingItem = cart.find(i => i.Id == id);
+            if(existingItem) { existingItem.Qty += 1; }
+            else { cart.push({ Id: id, Qty: 1, Name: name, Price: price, Image: image, ColorName: '', ColorHex: '' }); }
+            localStorage.setItem('vorqCart', JSON.stringify(cart));
+            updateCartBadge();
+            alert('تمت الإضافة للسلة بنجاح!');
+        }
+
+        // Countdown Timer Logic
+        var countDownDate = new Date("@Model.EndDate.ToString("yyyy-MM-ddTHH:mm:ss")").getTime();
+        var x = setInterval(function() {
+            var now = new Date().getTime();
+            var distance = countDownDate - now;
+            if (distance < 0) {
+                clearInterval(x);
+                document.getElementById("countdownTimer").innerHTML = "انتهى العرض";
+                return;
+            }
+            var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            let timeStr = "";
+            if(days > 0) timeStr += days + "ي ";
+            timeStr += hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2, '0') + ":" + seconds.toString().padStart(2, '0');
+
+            document.getElementById("countdownTimer").innerHTML = timeStr;
+        }, 1000);
+    </script>
+}

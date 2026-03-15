@@ -1,0 +1,127 @@
+﻿<!-- مسار الملف: Views/Account/Signup.cshtml -->
+@{
+    ViewData["Title"] = "إنشاء حساب جديد";
+    Layout = "_Layout";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center">
+        <div class="col-lg-8">
+            <div class="premium-card shadow-lg border-0 p-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="row g-0">
+                    <!-- Image/Info Side -->
+                    <div class="col-md-5 bg-gradient text-white p-5 d-flex flex-column justify-content-center" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light));">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-bolt text-warning" style="font-size: 50px;"></i>
+                        </div>
+                        <h3 class="fw-bold mb-3 text-center">انضم إلى Vorq</h3>
+                        <p class="text-white-50 text-center mb-4 lh-lg">سواء كنت عميلاً يبحث عن أفضل العروض، أو تاجراً يسعى لزيادة مبيعاته، Vorq هي منصتك المتكاملة.</p>
+                        <ul class="list-unstyled text-white-50 small mt-3">
+                            <li class="mb-3"><i class="fas fa-check-circle text-warning me-2"></i> تسوق آمن وسريع</li>
+                            <li class="mb-3"><i class="fas fa-check-circle text-warning me-2"></i> نظام عروض وصفقات ذكي</li>
+                            <li class="mb-3"><i class="fas fa-check-circle text-warning me-2"></i> محفظة رقمية لسهولة الدفع</li>
+                        </ul>
+                    </div>
+
+                    <!-- Form Side -->
+                    <div class="col-md-7 p-4 p-md-5">
+                        <h4 class="fw-bold mb-4 text-primary">تسجيل حساب جديد</h4>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger border-0 rounded-3 small fw-bold">@ViewBag.Error</div>
+                        }
+
+                        <form asp-action="Signup" method="post">
+                            <div class="row g-3">
+                                <!-- User Type Selector -->
+                                <div class="col-12 mb-2">
+                                    <label class="form-label fw-bold text-muted small">نوع الحساب <span class="text-danger">*</span></label>
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check flex-grow-1 border p-3 rounded-3" style="cursor: pointer;">
+                                            <input class="form-check-input" type="radio" name="type" id="typeCustomer" value="Customer" checked onchange="toggleMerchantFields()">
+                                            <label class="form-check-label fw-bold d-block" for="typeCustomer">عميل (مشتري)</label>
+                                        </div>
+                                        <div class="form-check flex-grow-1 border p-3 rounded-3" style="cursor: pointer;">
+                                            <input class="form-check-input" type="radio" name="type" id="typeMerchant" value="Merchant" onchange="toggleMerchantFields()">
+                                            <label class="form-check-label fw-bold d-block text-warning" for="typeMerchant">تاجر (بائع)</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Common Fields -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-muted small">الاسم بالكامل <span class="text-danger">*</span></label>
+                                    <input type="text" name="fullName" class="form-control bg-light border-0 py-2" required placeholder="اسمك الكريم">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-muted small">رقم الهاتف <span class="text-danger">*</span></label>
+                                    <input type="text" name="phone" class="form-control bg-light border-0 py-2" required dir="ltr" placeholder="01xxxxxxxxx">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-bold text-muted small">كلمة المرور <span class="text-danger">*</span></label>
+                                    <input type="password" name="password" class="form-control bg-light border-0 py-2" required placeholder="••••••••" minlength="6">
+                                </div>
+
+                                <!-- Merchant Only Fields -->
+                                <div id="merchantFields" class="row g-3 mt-0" style="display: none;">
+                                    <div class="col-12">
+                                        <hr class="my-2">
+                                        <h6 class="fw-bold text-primary small mb-0"><i class="fas fa-store me-1"></i> بيانات المتجر (للتجار فقط)</h6>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-bold text-muted small">اسم المتجر (البراند) <span class="text-danger">*</span></label>
+                                        <input type="text" name="shopName" id="shopName" class="form-control bg-light border-0 py-2" placeholder="اسم متجرك التجاري">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted small">رقم السجل التجاري <span class="text-danger">*</span></label>
+                                        <input type="text" name="commercialReg" id="commercialReg" class="form-control bg-light border-0 py-2" placeholder="أدخل رقم السجل">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted small">رقم البطاقة الضريبية <span class="text-danger">*</span></label>
+                                        <input type="text" name="taxCard" id="taxCard" class="form-control bg-light border-0 py-2" placeholder="أدخل رقم البطاقة">
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5">
+                                        إنشاء الحساب <i class="fas fa-user-plus ms-2"></i>
+                                    </button>
+                                </div>
+                                <div class="col-12 text-center mt-3">
+                                    <p class="text-muted small mb-0">لديك حساب بالفعل؟ <a href="@Url.Action("Login", "Account")" class="fw-bold text-decoration-none" style="color: var(--vorq-blue);">تسجيل الدخول</a></p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleMerchantFields() {
+            var isMerchant = document.getElementById('typeMerchant').checked;
+            var merchantFields = document.getElementById('merchantFields');
+            var shopInput = document.getElementById('shopName');
+            var commInput = document.getElementById('commercialReg');
+            var taxInput = document.getElementById('taxCard');
+
+            if (isMerchant) {
+                merchantFields.style.display = 'flex';
+                shopInput.required = true;
+                commInput.required = true;
+                taxInput.required = true;
+            } else {
+                merchantFields.style.display = 'none';
+                shopInput.required = false;
+                commInput.required = false;
+                taxInput.required = false;
+            }
+        }
+        // Run on load in case of validation fail re-render
+        toggleMerchantFields();
+    </script>
+}

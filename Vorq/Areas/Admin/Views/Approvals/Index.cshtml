@@ -1,0 +1,200 @@
+﻿@model Vorq.Areas.Admin.ViewModels.ApprovalsViewModel
+@{
+    ViewData["Title"] = "مركز الموافقات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">الطلبات المعلقة <span class="badge bg-danger ms-2 rounded-pill fs-6">@Model.TotalCount</span></h4>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="premium-card mb-4 p-0 overflow-hidden">
+    <ul class="nav nav-pills nav-fill p-2 bg-light" id="approvalTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold position-relative" id="merchants-tab" data-bs-toggle="tab" data-bs-target="#merchants" type="button" role="tab">
+                توثيق التجار
+                @if (Model.NewMerchants.Any())
+                {
+                    <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger">@Model.NewMerchants.Count</span>
+                }
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold position-relative" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                المنتجات الجديدة
+                @if (Model.PendingProducts.Any())
+                {
+                    <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger">@Model.PendingProducts.Count</span>
+                }
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold position-relative" id="actions-tab" data-bs-toggle="tab" data-bs-target="#actions" type="button" role="tab">
+                طلبات عامة (أسعار/سحب)
+                @if (Model.OtherActions.Any())
+                {
+                    <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger">@Model.OtherActions.Count</span>
+                }
+            </button>
+        </li>
+    </ul>
+</div>
+
+<div class="tab-content" id="approvalTabsContent">
+    <!-- Merchants Tab -->
+    <div class="tab-pane fade show active" id="merchants" role="tabpanel">
+        <div class="premium-card">
+            <h5 class="fw-bold border-bottom pb-3 mb-3"><i class="fas fa-store text-warning me-2"></i> طلبات توثيق المتاجر</h5>
+            <div class="table-responsive">
+                <table class="premium-table text-center">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>المتجر</th>
+                            <th>السجل التجاري</th>
+                            <th>البطاقة الضريبية</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.NewMerchants)
+                        {
+                            <tr>
+                                <td class="fw-bold">@user.FullName <br><small class="text-muted" dir="ltr">@user.PhoneNumber</small></td>
+                                <td class="text-warning fw-bold">@user.ShopName</td>
+                                <td>@user.CommercialRegister</td>
+                                <td>@user.TaxCard</td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <form asp-action="ApproveMerchant" asp-route-id="@user.Id" method="post">
+                                            <button class="btn btn-sm btn-success fw-bold px-3 rounded-pill"><i class="fas fa-check"></i> موافقة</button>
+                                        </form>
+                                        <form asp-action="RejectMerchant" asp-route-id="@user.Id" method="post" onsubmit="return confirm('تأكيد الرفض (سيتم حذف الحساب)؟');">
+                                            <button class="btn btn-sm btn-danger fw-bold px-3 rounded-pill"><i class="fas fa-times"></i> رفض</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.NewMerchants.Any())
+                        {
+                            <tr><td colspan="5" class="text-muted py-4">لا يوجد تجار بانتظار التوثيق.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Tab -->
+    <div class="tab-pane fade" id="products" role="tabpanel">
+        <div class="premium-card">
+            <h5 class="fw-bold border-bottom pb-3 mb-3"><i class="fas fa-box text-primary me-2"></i> منتجات بانتظار المراجعة</h5>
+            <div class="table-responsive">
+                <table class="premium-table text-center">
+                    <thead>
+                        <tr>
+                            <th>الصورة</th>
+                            <th>المنتج</th>
+                            <th>التاجر</th>
+                            <th>السعر</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var prod in Model.PendingProducts)
+                        {
+                            <tr>
+                                <td><img src="~/@prod.ImageUrl" alt="" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border"></td>
+                                <td class="text-start">
+                                    <div class="fw-bold">@prod.Name</div>
+                                    <small class="text-muted">القسم: @prod.Category?.Name</small>
+                                </td>
+                                <td>@prod.Merchant?.ShopName</td>
+                                <td class="fw-bold text-success">@prod.Price ج.م</td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="@Url.Action("ProductDetails", new { id = prod.Id })" class="btn btn-sm btn-outline-info rounded-pill px-3"><i class="fas fa-eye"></i> معاينة</a>
+                                        <form asp-action="ApproveProduct" asp-route-id="@prod.Id" method="post">
+                                            <button class="btn btn-sm btn-success rounded-pill px-3"><i class="fas fa-check"></i></button>
+                                        </form>
+                                        <form asp-action="RejectProduct" asp-route-id="@prod.Id" method="post">
+                                            <button class="btn btn-sm btn-danger rounded-pill px-3"><i class="fas fa-times"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.PendingProducts.Any())
+                        {
+                            <tr><td colspan="5" class="text-muted py-4">لا توجد منتجات معلقة.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Tab -->
+    <div class="tab-pane fade" id="actions" role="tabpanel">
+        <div class="premium-card">
+            <h5 class="fw-bold border-bottom pb-3 mb-3"><i class="fas fa-exclamation-circle text-info me-2"></i> طلبات أخرى</h5>
+            <div class="table-responsive">
+                <table class="premium-table text-center">
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>التاجر</th>
+                            <th>نوع الطلب</th>
+                            <th>التفاصيل (السابق / الجديد)</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var action in Model.OtherActions)
+                        {
+                            <tr>
+                                <td class="text-muted small">@action.RequestDate.ToString("dd MMM, hh:mm")</td>
+                                <td class="fw-bold">@action.Merchant?.ShopName</td>
+                                <td>
+                                    @if (action.ActionType == "UpdateProductPrice")
+                                    {
+                                        <span class="badge bg-primary">تعديل سعر</span>
+                                    }
+                                    else if (action.ActionType == "WithdrawRequest")
+                                    {
+
+                                        <span class="badge bg-success">سحب رصيد</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge bg-secondary">@action.ActionType</span>
+                                    }
+                                </td>
+                                <td class="text-start" dir="ltr" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <small class="text-danger">Old: @action.OldValueJson</small><br>
+                                    <small class="text-success">New: @action.NewValueJson</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <form asp-action="ApproveAction" asp-route-id="@action.Id" method="post">
+                                            <button class="btn btn-sm btn-success rounded-pill px-3"><i class="fas fa-check"></i></button>
+                                        </form>
+                                        <form asp-action="RejectAction" asp-route-id="@action.Id" method="post">
+                                            <button class="btn btn-sm btn-danger rounded-pill px-3"><i class="fas fa-times"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.OtherActions.Any())
+                        {
+                            <tr><td colspan="5" class="text-muted py-4">لا توجد طلبات أخرى.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

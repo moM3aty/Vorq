@@ -1,0 +1,132 @@
+﻿<!-- مسار الملف: Views/Order/Details.cshtml -->
+@model Vorq.Models.Order
+@{
+    ViewData["Title"] = "تفاصيل الفاتورة";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">فاتورة رقم: #@Model.Id</h3>
+        <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+            <i class="fas fa-arrow-right"></i> عودة لطلباتي
+        </a>
+    </div>
+
+    <!-- Tracking Timeline (Simplified) -->
+    <div class="premium-card mb-4 text-center py-4">
+        <h5 class="fw-bold mb-4">تتبع حالة الطلب</h5>
+        <div class="d-flex justify-content-between position-relative w-75 mx-auto">
+            <div style="position: absolute; top: 15px; left: 10%; right: 10%; height: 3px; background: var(--border-color); z-index: 1;"></div>
+
+            <!-- Step 1 -->
+            <div class="position-relative z-index-2">
+                <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(Model.Status != "Cancelled" ? "bg-success text-white" : "bg-light border text-muted")" style="width: 35px; height: 35px; position:relative; z-index:2;">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <span class="small fw-bold d-block">تم الاستلام</span>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="position-relative z-index-2">
+                <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(Model.Status == "Shipped" || Model.Status == "Delivered" ? "bg-success text-white" : "bg-light border text-muted")" style="width: 35px; height: 35px; position:relative; z-index:2;">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <span class="small fw-bold d-block">جاري الشحن</span>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="position-relative z-index-2">
+                <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(Model.Status == "Delivered" ? "bg-success text-white" : "bg-light border text-muted")" style="width: 35px; height: 35px; position:relative; z-index:2;">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <span class="small fw-bold d-block">تم التسليم</span>
+            </div>
+        </div>
+        @if (Model.Status == "Cancelled")
+        {
+            <div class="alert alert-danger mt-4 mb-0 fw-bold border-0 d-inline-block">تم إلغاء هذا الطلب.</div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <!-- Products List -->
+        <div class="col-lg-8">
+            <div class="premium-card h-100">
+                <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fas fa-shopping-basket text-primary me-2"></i> المنتجات المطلوبة</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle text-center border-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0 text-start">المنتج</th>
+                                <th class="border-0">السعر</th>
+                                <th class="border-0">الكمية</th>
+                                <th class="border-0">الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td class="text-start">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="~/@item.Product?.ImageUrl" alt="" style="width: 50px; height:50px; object-fit:cover; border-radius: 8px;">
+                                            <div>
+                                                <a href="@Url.Action("Details", "Product", new { id = item.ProductId })" class="fw-bold text-decoration-none text-dark">@item.Product?.Name</a>
+                                                @if (!string.IsNullOrEmpty(item.SelectedColorName))
+                                                {
+                                                    <small class="text-muted d-block mt-1">اللون: <span style="display:inline-block; width:10px; height:10px; background-color:@item.SelectedColorHex; border-radius:50%;"></span> @item.SelectedColorName</small>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted">@item.UnitPrice.ToString("N2")</td>
+                                    <td class="fw-bold">x @item.Quantity</td>
+                                    <td class="fw-bold text-success">@((item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary & Details -->
+        <div class="col-lg-4">
+            <!-- Shipping Details -->
+            <div class="premium-card mb-4">
+                <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-map-marker-alt text-danger me-2"></i> التوصيل</h5>
+                <p class="mb-1 fw-bold">@Model.CustomerName</p>
+                <p class="mb-1 text-muted" dir="ltr">@Model.Phone</p>
+                <p class="mb-1 text-muted">@Model.Governorate - @Model.City</p>
+                <p class="mb-0 text-muted">@Model.Address</p>
+            </div>
+
+            <!-- Price Summary -->
+            <div class="premium-card">
+                <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="fas fa-receipt text-warning me-2"></i> ملخص الدفع</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">طريقة الدفع:</span>
+                    <span class="fw-bold">
+                        @(Model.PaymentMethod == "Cash" ? "عند الاستلام" : Model.PaymentMethod == "Wallet" ? "رصيد المحفظة" : "تحويل بنكي")
+                    </span>
+                </div>
+
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">المجموع الفرعي (بما فيه الضريبة):</span>
+                    <span class="fw-bold">@((Model.TotalAmount - Model.ShippingCost).ToString("N2")) ج.م</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">رسوم الشحن:</span>
+                    <span class="fw-bold text-danger">+ @Model.ShippingCost.ToString("N2") ج.م</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 mt-3">
+                    <span class="fw-bold fs-5">الإجمالي النهائي:</span>
+                    <span class="fw-bold fs-4 text-success">@Model.TotalAmount.ToString("N2") ج.م</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,140 @@
+﻿@model IEnumerable<Vorq.Models.Product>
+@{
+    ViewData["Title"] = "إدارة المنتجات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">قائمة المنتجات</h4>
+    <a href="@Url.Action("Create")" class="btn-premium">
+        <i class="fas fa-plus"></i> إضافة منتج جديد
+    </a>
+</div>
+
+<!-- Filters Card -->
+<div class="premium-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label text-muted small fw-bold">بحث</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control border-0 bg-light" placeholder="اسم المنتج، SKU..." style="border-radius: 8px;">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-muted small fw-bold">القسم</label>
+            <select name="categoryId" class="form-select border-0 bg-light" asp-items="ViewBag.Categories" style="border-radius: 8px;">
+                <option value="">جميع الأقسام</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-muted small fw-bold">الحالة</label>
+            <select name="status" class="form-select border-0 bg-light" style="border-radius: 8px;">
+                <option value="" selected="@(string.IsNullOrEmpty(ViewBag.FilterStatus))">الكل</option>
+                <option value="Active" selected="@(ViewBag.FilterStatus == "Active")">نشط</option>
+                <option value="Pending" selected="@(ViewBag.FilterStatus == "Pending")">قيد الانتظار</option>
+                <option value="LowStock" selected="@(ViewBag.FilterStatus == "LowStock")">نواقص</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary w-100 fw-bold" style="border-radius: 8px;">
+                <i class="fas fa-filter"></i> فلترة
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Products Table -->
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table text-center">
+            <thead>
+                <tr>
+                    <th>الصورة</th>
+                    <th>المنتج</th>
+                    <th>التاجر</th>
+                    <th>السعر</th>
+                    <th>المخزون</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="~/@item.ImageUrl" alt="@item.Name" class="rounded" style="width: 50px; height: 50px; object-fit: cover; border: 1px solid var(--border-color);">
+                        </td>
+                        <td class="text-start">
+                            <div class="fw-bold">@item.Name</div>
+                            <div class="text-muted small">SKU: @item.SKU</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border"><i class="fas fa-store text-primary"></i> @(item.Merchant?.ShopName ?? "Vorq")</span>
+                        </td>
+                        <td class="fw-bold text-success">@item.Price.ToString("N2") ج.م</td>
+                        <td>
+                            @if (item.StockQuantity <= item.LowStockThreshold)
+                            {
+                                <span class="badge-premium badge-danger">@item.StockQuantity (منخفض)</span>
+                            }
+                            else
+                            {
+                                <span class="badge-premium badge-success">@item.StockQuantity</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.Status == "Active")
+                            {
+                                <span class="badge-premium badge-success"><i class="fas fa-check"></i> نشط</span>
+                            }
+                            else if (item.Status == "Pending")
+                            {
+                                <span class="badge-premium badge-warning"><i class="fas fa-clock"></i> بالانتظار</span>
+                            }
+                            else
+                            {
+                                <span class="badge-premium badge-info">@item.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-sm btn-light border text-primary" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المنتج؟');">
+                                    <button type="submit" class="btn btn-sm btn-light border text-danger" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="fas fa-box-open fs-1 mb-3"></i>
+                            <p>لا توجد منتجات مطابقة للبحث</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination (Simplified) -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-center mt-4">
+            <nav>
+                <ul class="pagination">
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = i, search = ViewBag.Search, categoryId = ViewBag.FilterCategoryId, status = ViewBag.FilterStatus })">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

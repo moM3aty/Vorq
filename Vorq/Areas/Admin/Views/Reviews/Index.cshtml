@@ -1,0 +1,111 @@
+﻿@model IEnumerable<Vorq.Models.ProductReview>
+@{
+    ViewData["Title"] = "التقييمات والآراء";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-star text-warning me-2"></i> تقييمات المنتجات</h4>
+</div>
+
+<div class="premium-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-muted fw-bold">بحث</label>
+            <input type="text" name="search" value="@ViewBag.CurrentSearch" class="form-control bg-light border-0" placeholder="اسم المنتج، العميل، تعليق...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted fw-bold">عدد النجوم</label>
+            <select name="rating" class="form-select bg-light border-0">
+                <option value="">الكل</option>
+                <option value="5" selected="@(ViewBag.CurrentRating == 5)">5 نجوم (ممتاز)</option>
+                <option value="4" selected="@(ViewBag.CurrentRating == 4)">4 نجوم (جيد جداً)</option>
+                <option value="3" selected="@(ViewBag.CurrentRating == 3)">3 نجوم (جيد)</option>
+                <option value="2" selected="@(ViewBag.CurrentRating == 2)">نجمتين (مقبول)</option>
+                <option value="1" selected="@(ViewBag.CurrentRating == 1)">نجمة واحدة (سيئ)</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted fw-bold">حالة الظهور</label>
+            <select name="status" class="form-select bg-light border-0">
+                <option value="All" selected="@(ViewBag.CurrentStatus == "All")">الكل</option>
+                <option value="Visible" selected="@(ViewBag.CurrentStatus == "Visible")">ظاهر بالموقع</option>
+                <option value="Hidden" selected="@(ViewBag.CurrentStatus == "Hidden")">مخفي</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary w-100 fw-bold"><i class="fas fa-filter"></i> فلترة</button>
+        </div>
+    </form>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table align-middle">
+            <thead>
+                <tr>
+                    <th>التقييم</th>
+                    <th>التعليق</th>
+                    <th>المنتج</th>
+                    <th>العميل</th>
+                    <th class="text-center">الحالة والإجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td style="min-width: 100px;">
+                            <div class="text-warning">
+                                @for (int i = 0; i < review.Rating; i++)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                                @for (int i = review.Rating; i < 5; i++)
+                                {
+                                    <i class="far fa-star text-muted"></i>
+                                }
+                            </div>
+                            <small class="text-muted" dir="ltr">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                        </td>
+                        <td style="max-width: 300px;">
+                            <p class="mb-0 text-wrap">"@review.Comment"</p>
+                        </td>
+                        <td>
+                            <a href="#" class="fw-bold text-decoration-none">@review.Product?.Name</a>
+                        </td>
+                        <td>
+                            <div class="fw-bold">@review.User?.FullName</div>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                <form asp-action="ToggleVisibility" asp-route-id="@review.Id" method="post">
+                                    @if (review.IsVisible)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success fw-bold rounded-pill" title="اضغط للإخفاء">
+                                            <i class="fas fa-eye"></i> ظاهر
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill" title="اضغط للإظهار">
+                                            <i class="fas fa-eye-slash"></i> مخفي
+                                        </button>
+                                    }
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@review.Id" method="post" onsubmit="return confirm('تأكيد حذف التقييم نهائياً؟');">
+                                    <button type="submit" class="btn btn-sm btn-light border text-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-5">لا توجد تقييمات مطابقة.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,166 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Product/Index.cshtml -->
+@model IEnumerable<Vorq.Models.Product>
+@{
+    ViewData["Title"] = "منتجاتي";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-box-open text-primary me-2"></i> إدارة منتجات المتجر</h4>
+    <a href="@Url.Action("Create")" class="btn-premium">
+        <i class="fas fa-plus"></i> إضافة منتج جديد
+    </a>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>الصورة</th>
+                    <th>الاسم / القسم</th>
+                    <th>السعر الحالي</th>
+                    <th>المخزون المتوفر</th>
+                    <th>الحالة</th>
+                    <th>إجراءات / طلبات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="~/@item.ImageUrl" alt="@item.Name" class="rounded border" style="width: 60px; height: 60px; object-fit: cover;">
+                        </td>
+                        <td class="text-start">
+                            <div class="fw-bold">@item.Name</div>
+                            <small class="text-muted">القسم: @item.Category?.Name</small><br>
+                            <small class="text-muted" dir="ltr">SKU: @item.SKU</small>
+                        </td>
+                        <td class="fw-bold text-success fs-5">
+                            @item.Price.ToString("N2") ج.م
+                            @if (item.OldPrice.HasValue && item.OldPrice > item.Price)
+                            {
+                                <div class="text-muted small text-decoration-line-through">@item.OldPrice?.ToString("N2")</div>
+                            }
+                        </td>
+                        <td>
+                            <!-- Form to update stock directly via AJAX -->
+                            <form class="update-stock-form d-flex justify-content-center align-items-center gap-1" onsubmit="event.preventDefault(); updateStock(this);">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="number" name="newQuantity" value="@item.StockQuantity" class="form-control form-control-sm text-center fw-bold bg-light border-0" style="width: 70px;" min="0">
+                                <button type="submit" class="btn btn-sm btn-success" title="حفظ التعديل"><i class="fas fa-check"></i></button>
+                            </form>
+                            @if (item.StockQuantity <= item.LowStockThreshold)
+                            {
+                                <small class="text-danger fw-bold d-block mt-1">المخزون منخفض!</small>
+                            }
+                        </td>
+                        <td>
+                            @if (item.Status == "Active")
+                            {
+                                <span class="badge-premium badge-success">نشط</span>
+                            }
+                            else if (item.Status == "Pending")
+                            {
+
+                                <span class="badge-premium badge-warning text-dark">قيد المراجعة</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-secondary">@item.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column gap-2 align-items-center">
+                                <!-- زر طلب تعديل السعر (يفتح Modal) -->
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-bold rounded-pill w-100" data-bs-toggle="modal" data-bs-target="#priceModal-@item.Id">
+                                    <i class="fas fa-tag"></i> طلب تغيير سعر
+                                </button>
+
+                                <!-- Modal for Price Change Request -->
+                                <div class="modal fade text-start" id="priceModal-@item.Id" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content" style="border-radius: 16px; border: none;">
+                                            <form asp-action="RequestUpdate" method="post">
+                                                <div class="modal-header border-0 pb-0">
+                                                    <h5 class="modal-title fw-bold">طلب اعتماد سعر جديد</h5>
+                                                    <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <div class="alert alert-light border">
+                                                        السعر الحالي المعتمد: <strong>@item.Price.ToString("N2") ج.م</strong>
+                                                    </div>
+                                                    <label class="form-label fw-bold">السعر الجديد المطلوب</label>
+                                                    <div class="input-group">
+                                                        <input type="number" name="newPrice" class="form-control bg-light border-0" step="0.01" required>
+                                                        <span class="input-group-text border-0 bg-light">ج.م</span>
+                                                    </div>
+                                                    <small class="text-muted mt-2 d-block">ملاحظة: تعديل الأسعار يخضع لموافقة إدارة المنصة.</small>
+                                                </div>
+                                                <div class="modal-footer border-0 pt-0">
+                                                    <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                                                    <button type="submit" class="btn-premium py-2 px-4">إرسال الطلب</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="fas fa-box-open fs-1 mb-3"></i>
+                            <p>لا توجد منتجات مضافة حتى الآن.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX Update Stock
+        function updateStock(form) {
+            const formData = new FormData(form);
+            const btn = form.querySelector('button');
+            const originalHtml = btn.innerHTML;
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            fetch('@Url.Action("UpdateStockDirectly")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    btn.innerHTML = '<i class="fas fa-check"></i>';
+                    btn.classList.replace('btn-success', 'btn-primary');
+                    setTimeout(() => {
+                        btn.innerHTML = originalHtml;
+                        btn.classList.replace('btn-primary', 'btn-success');
+                        btn.disabled = false;
+                    }, 2000);
+                } else {
+                    alert(data.message);
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert('حدث خطأ أثناء الاتصال بالخادم.');
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            });
+        }
+    </script>
+}

@@ -1,0 +1,66 @@
+﻿<!-- مسار الملف: Views/Review/MyReviews.cshtml -->
+@model IEnumerable<Vorq.Models.ProductReview>
+@{
+    ViewData["Title"] = "تقييماتي السابقة";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h3 class="fw-bold mb-0"><i class="fas fa-star text-warning me-2"></i> تقييماتي وآرائي</h3>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var review in Model)
+            {
+                <div class="col-lg-6">
+                    <div class="premium-card h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="~/@review.Product?.ImageUrl" alt="" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;">
+                                <div>
+                                    <a href="@Url.Action("Details", "Product", new { id = review.ProductId })" class="fw-bold text-decoration-none text-primary d-block">@review.Product?.Name</a>
+                                    <small class="text-muted" dir="ltr">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                                </div>
+                            </div>
+                            <div class="text-warning fs-5">
+                                @for (int i = 0; i < review.Rating; i++)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                                @for (int i = review.Rating; i < 5; i++)
+                                {
+                                    <i class="far fa-star text-muted"></i>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="bg-light p-3 rounded-3 border-0 mb-3" style="min-height: 80px;">
+                            <p class="mb-0 text-muted fst-italic">"@review.Comment"</p>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a href="@Url.Action("Edit", "Review", new { id = review.Id })" class="btn btn-sm btn-outline-primary fw-bold px-3 rounded-pill">تعديل التقييم</a>
+
+                            <form asp-action="Delete" asp-route-id="@review.Id" method="post" class="m-0" onsubmit="return confirm('هل أنت متأكد من حذف هذا التقييم نهائياً؟');">
+                                <button type="submit" class="btn btn-sm btn-light border text-danger fw-bold rounded-pill px-3">حذف</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="premium-card text-center py-5 mt-4 border-0 bg-light">
+            <div style="width: 100px; height: 100px; background: rgba(255, 208, 0, 0.2); color: var(--vorq-yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto;">
+                <i class="far fa-star"></i>
+            </div>
+            <h4 class="fw-bold mb-3">لم تقم بإضافة أي تقييمات بعد</h4>
+            <p class="text-muted mb-4 fs-5">شاركنا رأيك في المنتجات التي قمت بشرائها لمساعدة الآخرين في الاختيار.</p>
+            <a href="@Url.Action("Index", "Order")" class="btn-premium px-5 py-2">تصفح مشترياتك للتقييم</a>
+        </div>
+    }
+</div>

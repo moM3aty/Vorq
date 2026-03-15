@@ -1,0 +1,137 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Wallet/Index.cshtml -->
+@model IEnumerable<Vorq.Models.WalletTransaction>
+@{
+    ViewData["Title"] = "المحفظة والأرباح";
+}
+
+<div class="row g-4 mb-4">
+    <!-- Balance Card -->
+    <div class="col-lg-4">
+        <div class="premium-card text-white h-100 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light));">
+            <i class="fas fa-wallet position-absolute" style="font-size: 150px; opacity: 0.1; right: -20px; bottom: -20px;"></i>
+            <div class="position-relative z-index-1">
+                <h5 class="text-white-50 fw-bold mb-2">الرصيد المتاح للسحب</h5>
+                <h1 class="fw-bold mb-4">@ViewBag.Balance.ToString("N2") <small class="fs-5 fw-normal">ج.م</small></h1>
+
+                <button type="button" class="btn btn-warning fw-bold w-100 text-dark" data-bs-toggle="modal" data-bs-target="#withdrawModal" style="border-radius: 10px;">
+                    <i class="fas fa-hand-holding-usd me-2"></i> طلب سحب أرباح
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Earnings Stats -->
+    <div class="col-lg-8">
+        <div class="row g-4 h-100">
+            <div class="col-md-6">
+                <div class="premium-card h-100 d-flex flex-column justify-content-center">
+                    <h6 class="text-muted fw-bold mb-2">إجمالي الإيرادات (كل الوقت)</h6>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stat-icon icon-green" style="width: 50px; height: 50px; font-size: 20px;"><i class="fas fa-arrow-down"></i></div>
+                        <h3 class="fw-bold m-0 text-success">@ViewBag.TotalEarnings.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="premium-card h-100 d-flex flex-column justify-content-center">
+                    <h6 class="text-muted fw-bold mb-2">إجمالي المسحوبات (كل الوقت)</h6>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stat-icon icon-red" style="width: 50px; height: 50px; font-size: 20px;"><i class="fas fa-arrow-up"></i></div>
+                        <h3 class="fw-bold m-0 text-danger">@ViewBag.TotalWithdrawals.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="premium-card">
+    <h5 class="fw-bold mb-4 border-bottom pb-2"><i class="fas fa-list text-primary me-2"></i> سجل العمليات</h5>
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>رقم العملية</th>
+                    <th>التاريخ</th>
+                    <th>نوع العملية</th>
+                    <th>المبلغ (ج.م)</th>
+                    <th>البيان</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    bool isPositive = item.Amount > 0 || item.Type == "Deposit" || item.Type == "Sale" || item.Type == "Refund";
+                    <tr>
+                        <td class="text-muted">#@item.Id</td>
+                        <td class="text-muted small" dir="ltr">@item.TransactionDate.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>
+                            @if (item.Type == "Sale")
+                            {
+                                <span class="badge-premium badge-success">مبيعات</span>
+                            }
+                            else if (item.Type == "Withdraw")
+                            {
+
+                                <span class="badge-premium badge-warning text-dark">سحب رصيد</span>
+                            }
+                            else if (item.Type == "Deposit")
+                            {
+
+                                <span class="badge-premium badge-info">إيداع</span>
+                            }
+                            else if (item.Type == "Deduction")
+                            {
+
+                                <span class="badge-premium badge-danger">خصم</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-secondary">@item.Type</span>
+                            }
+                        </td>
+                        <td class="fw-bold @(isPositive ? "text-success" : "text-danger")" dir="ltr">
+                            @(isPositive ? "+" : "")@item.Amount.ToString("N2")
+                        </td>
+                        <td class="text-start" style="max-width: 250px;">@item.Description</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-muted py-5">لا توجد عمليات مسجلة في محفظتك.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal fade text-start" id="withdrawModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none;">
+            <form asp-action="RequestWithdraw" method="post">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">طلب سحب رصيد</h5>
+                    <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info border-0 mb-4">
+                        الرصيد المتاح: <strong>@ViewBag.Balance.ToString("N2") ج.م</strong>
+                    </div>
+                    <label class="form-label fw-bold">المبلغ المراد سحبه</label>
+                    <div class="input-group mb-3">
+                        <input type="number" name="amount" class="form-control bg-light border-0" step="0.01" min="100" max="@ViewBag.Balance" required placeholder="الحد الأدنى 100 ج.م">
+                        <span class="input-group-text border-0 bg-light">ج.م</span>
+                    </div>
+                    <small class="text-muted"><i class="fas fa-info-circle"></i> سيتم إرسال الطلب للإدارة والمراجعة، ثم سيتم تحويل المبلغ حسب وسيلة الدفع المتفق عليها مسبقاً.</small>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn-premium py-2 px-4">تأكيد وإرسال الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

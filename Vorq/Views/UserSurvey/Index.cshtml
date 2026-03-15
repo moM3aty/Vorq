@@ -1,0 +1,57 @@
+﻿<!-- مسار الملف: Views/UserSurvey/Index.cshtml -->
+@model IEnumerable<Vorq.Models.Survey>
+@{
+    ViewData["Title"] = "استبيانات ورأي العملاء";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h3 class="fw-bold mb-0"><i class="fas fa-clipboard-list text-primary me-2"></i> شاركنا رأيك (استبيانات متاحة)</h3>
+    </div>
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info border-0 rounded-3 mb-4"><i class="fas fa-info-circle me-2"></i> @TempData["Info"]</div>
+    }
+
+    <div class="alert alert-warning border-0 rounded-3 d-flex align-items-center mb-4 p-4">
+        <i class="fas fa-bullhorn fs-2 me-3 text-warning"></i>
+        <div>
+            <strong class="d-block mb-1 fs-5">رأيك يصنع الفارق!</strong>
+            <p class="mb-0 text-muted">شارك في الاستبيانات المتاحة لمساعدتنا في تحسين جودة خدماتنا ومنتجاتنا، قد تحصل على نقاط مكافآت أو هدايا مقابل مشاركتك.</p>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            @foreach (var survey in Model)
+            {
+                <div class="col">
+                    <div class="premium-card h-100 d-flex flex-column border-primary" style="border-width: 2px;">
+                        <h4 class="fw-bold text-primary mb-3">@survey.Title</h4>
+                        <p class="text-muted mb-4">@survey.Description</p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                            <span class="text-muted small"><i class="fas fa-clock text-warning me-1"></i> ينتهي في: @survey.EndDate.ToString("dd MMM yyyy")</span>
+                            <a href="@Url.Action("Take", new { id = survey.Id })" class="btn-premium px-4">
+                                ابدأ الاستبيان <i class="fas fa-arrow-left ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="premium-card text-center py-5 mt-4 bg-light border-0">
+            <div style="width: 100px; height: 100px; background: rgba(59, 130, 246, 0.1); color: var(--info); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto;">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <h4 class="fw-bold mb-3">لا توجد استبيانات جديدة</h4>
+            <p class="text-muted mb-4 fs-5">لقد قمت بالإجابة على كافة الاستبيانات المتاحة لك، أو لا توجد استبيانات نشطة حالياً. شكراً لتعاونك!</p>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-primary fw-bold px-5 py-2 rounded-pill">العودة للرئيسية</a>
+        </div>
+    }
+</div>

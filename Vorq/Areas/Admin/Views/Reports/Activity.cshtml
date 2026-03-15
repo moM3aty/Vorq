@@ -1,0 +1,39 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Reports/Activity.cshtml -->
+@model IEnumerable<Vorq.Areas.Admin.Controllers.ActivityViewModel>
+@{
+    ViewData["Title"] = "النشاطات الأخيرة";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-stream text-info me-2"></i> سجل النشاطات (Timeline)</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة للتقارير
+    </a>
+</div>
+
+<div class="premium-card">
+    <div class="timeline position-relative" style="padding-right: 20px; border-right: 3px solid var(--border-color);">
+        @foreach (var activity in Model)
+        {
+            <div class="timeline-item position-relative mb-4">
+                <span class="timeline-icon position-absolute d-flex align-items-center justify-content-center rounded-circle shadow-sm"
+                      style="width: 30px; height: 30px; right: -36px; top: 0; background: white; border: 3px solid @(activity.Type == "Order" ? "var(--success)" : "var(--vorq-blue)"); color: @(activity.Type == "Order" ? "var(--success)" : "var(--vorq-blue)");">
+                    <i class="@(activity.Type == "Order" ? "fas fa-shopping-cart" : "fas fa-box")" style="font-size: 12px;"></i>
+                </span>
+
+                <div class="bg-light p-3 rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold m-0 @(activity.Type == "Order" ? "text-success" : "text-primary")">@activity.Title</h6>
+                        <small class="text-muted" dir="ltr"><i class="fas fa-clock me-1"></i> @activity.Date.ToString("dd MMM, HH:mm")</small>
+                    </div>
+                    <p class="mb-1 text-muted">@activity.Description</p>
+                    <small class="fw-bold text-dark"><i class="fas fa-user-circle text-muted me-1"></i> @activity.User</small>
+                </div>
+            </div>
+        }
+        @if (!Model.Any())
+        {
+            <div class="text-center text-muted py-5">لا توجد نشاطات مسجلة.</div>
+        }
+    </div>
+</div>

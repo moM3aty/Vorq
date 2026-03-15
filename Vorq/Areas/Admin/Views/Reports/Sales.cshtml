@@ -1,0 +1,134 @@
+﻿@model IEnumerable<Vorq.Models.Order>
+@{
+    ViewData["Title"] = "تقرير المبيعات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-chart-line text-primary me-2"></i> تقارير المبيعات</h4>
+</div>
+
+<div class="row g-4">
+    <!-- Top Summary -->
+    <div class="col-12">
+        <div class="premium-card d-flex flex-wrap justify-content-between align-items-center bg-gradient" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)); color: white;">
+            <div>
+                <h6 class="text-white-50 mb-1">إجمالي إيرادات الفترة المحددة</h6>
+                <h2 class="fw-bold mb-0 m-0">@ViewBag.TotalRevenue.ToString("N2") <small class="fs-5">ج.م</small></h2>
+            </div>
+            <div class="text-end mt-3 mt-md-0">
+                <div class="fw-bold fs-4">@Model.Count()</div>
+                <div class="text-white-50 small">إجمالي الطلبات</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Export -->
+    <div class="col-12">
+        <div class="premium-card mb-0">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <form method="get" class="d-flex flex-wrap gap-2 flex-grow-1">
+                    <div>
+                        <label class="form-label small text-muted fw-bold">من تاريخ</label>
+                        <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control bg-light border-0">
+                    </div>
+                    <div>
+                        <label class="form-label small text-muted fw-bold">إلى تاريخ</label>
+                        <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control bg-light border-0">
+                    </div>
+                    <div>
+                        <label class="form-label small text-muted fw-bold">حالة الطلب</label>
+                        <select name="status" class="form-select bg-light border-0">
+                            <option value="All" selected="@(ViewBag.Status == "All")">الكل</option>
+                            <option value="Delivered" selected="@(ViewBag.Status == "Delivered")">مكتمل (Delivered)</option>
+                            <option value="Pending" selected="@(ViewBag.Status == "Pending")">قيد الانتظار</option>
+                            <option value="Cancelled" selected="@(ViewBag.Status == "Cancelled")">ملغي</option>
+                        </select>
+                    </div>
+                    <div class="pb-1">
+                        <label class="form-label d-block">&nbsp;</label>
+                        <button type="submit" class="btn btn-secondary fw-bold px-4"><i class="fas fa-search"></i> عرض</button>
+                    </div>
+                </form>
+
+                <form asp-action="ExportSales" method="post" class="pb-1">
+                    <input type="hidden" name="fromDate" value="@ViewBag.FromDate" />
+                    <input type="hidden" name="toDate" value="@ViewBag.ToDate" />
+                    <input type="hidden" name="status" value="@ViewBag.Status" />
+                    <button type="submit" class="btn btn-success fw-bold px-4">
+                        <i class="fas fa-file-csv me-2"></i> تصدير (CSV)
+                    </button>
+                </form>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="premium-table text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>الدفع</th>
+                            <th>الحالة</th>
+                            <th>المبلغ (ج.م)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">
+                                    <a href="@Url.Action("OrderDetails", "Dashboard", new { id = order.Id })" class="text-decoration-none">#@order.Id</a>
+                                </td>
+                                <td class="small text-muted" dir="ltr">@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="fw-bold">@order.CustomerName</td>
+                                <td>
+                                    @if (order.PaymentMethod == "Cash")
+                                    {
+                                        <span class="badge bg-light text-dark border"><i class="fas fa-money-bill-wave text-success"></i> كاش</span>
+                                    }
+                                    else if (order.PaymentMethod == "Wallet")
+                                    {
+
+                                        <span class="badge bg-light text-dark border"><i class="fas fa-wallet text-primary"></i> محفظة</span>
+                                    }
+                                    else if (order.PaymentMethod == "BankTransfer")
+                                    {
+
+                                        <span class="badge bg-light text-dark border"><i class="fas fa-university text-info"></i> تحويل بنكي</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge bg-secondary">@order.PaymentMethod</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (order.Status == "Delivered")
+                                    {
+                                        <span class="badge-premium badge-success">مكتمل</span>
+                                    }
+                                    else if (order.Status == "Cancelled")
+                                    {
+
+                                        <span class="badge-premium badge-danger">ملغي</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge-premium badge-warning text-dark">@order.Status</span>
+                                    }
+                                </td>
+                                <td class="fw-bold text-success">@order.TotalAmount.ToString("N2")</td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="6" class="text-muted py-5">لا توجد مبيعات في الفترة المحددة.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

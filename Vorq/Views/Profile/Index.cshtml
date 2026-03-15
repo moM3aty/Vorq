@@ -1,0 +1,142 @@
+﻿<!-- مسار الملف: Views/Profile/Index.cshtml -->
+@model Vorq.Models.ApplicationUser
+@{
+    ViewData["Title"] = "حسابي ولوحة التحكم";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">مرحباً بك، @Model.FullName 👋</h3>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="premium-card stat-card h-100">
+                <div class="stat-info">
+                    <h3>إجمالي المشتريات</h3>
+                    <h2 class="text-success">@ViewBag.TotalSpent.ToString("N2") <small class="fs-6 text-muted">ج.م</small></h2>
+                </div>
+                <div class="stat-icon icon-green"><i class="fas fa-shopping-bag"></i></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card stat-card h-100">
+                <div class="stat-info">
+                    <h3>الطلبات النشطة</h3>
+                    <h2 class="text-warning">@ViewBag.ActiveOrdersCount</h2>
+                </div>
+                <div class="stat-icon icon-yellow"><i class="fas fa-truck-loading"></i></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card stat-card h-100" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)); color: white;">
+                <div class="stat-info">
+                    <h3 class="text-white-50">رصيد المحفظة</h3>
+                    <h2 class="text-white">@Model.WalletBalance.ToString("N2") <small class="fs-6 text-white-50">ج.م</small></h2>
+                </div>
+                <div class="stat-icon" style="background: rgba(255,208,0,0.2); color: var(--vorq-yellow);"><i class="fas fa-wallet"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Settings Form -->
+        <div class="col-lg-7">
+            <div class="premium-card h-100">
+                <h5 class="fw-bold mb-4 border-bottom pb-2"><i class="fas fa-user-cog text-primary me-2"></i> إعدادات الحساب</h5>
+
+                <form asp-action="UpdateProfile" method="post" class="mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">الاسم بالكامل</label>
+                            <input type="text" name="fullName" class="form-control bg-light border-0" value="@Model.FullName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">رقم الهاتف (لا يمكن تغييره)</label>
+                            <input type="text" class="form-control bg-light border-0 text-muted" value="@Model.PhoneNumber" disabled dir="ltr">
+                        </div>
+                        <div class="col-12 text-end mt-3">
+                            <button type="submit" class="btn-premium px-4 py-2"><i class="fas fa-save me-1"></i> حفظ البيانات</button>
+                        </div>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3 text-danger"><i class="fas fa-lock me-2"></i> تغيير كلمة المرور</h5>
+                <form asp-action="ChangePassword" method="post">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <input type="password" name="currentPassword" class="form-control bg-light border-0" placeholder="كلمة المرور الحالية" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="password" name="newPassword" class="form-control bg-light border-0" placeholder="كلمة المرور الجديدة" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="password" name="confirmPassword" class="form-control bg-light border-0" placeholder="تأكيد كلمة المرور" required>
+                        </div>
+                        <div class="col-12 text-end mt-3">
+                            <button type="submit" class="btn btn-outline-danger fw-bold px-4 py-2">تحديث كلمة المرور</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Orders Summary -->
+        <div class="col-lg-5">
+            <div class="premium-card h-100">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                    <h5 class="fw-bold m-0"><i class="fas fa-history text-warning me-2"></i> أحدث طلباتي</h5>
+                    <a href="@Url.Action("Index", "Order")" class="btn btn-sm btn-light border fw-bold text-muted">عرض الكل</a>
+                </div>
+
+                @if (ViewBag.RecentOrders != null && ((IEnumerable<Vorq.Models.Order>)ViewBag.RecentOrders).Any())
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var order in (IEnumerable<Vorq.Models.Order>)ViewBag.RecentOrders)
+                        {
+                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 border">
+                                <div>
+                                    <div class="fw-bold text-primary">#@order.Id</div>
+                                    <small class="text-muted" dir="ltr">@order.OrderDate.ToString("dd MMM, yyyy")</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success">@order.TotalAmount.ToString("N2") ج.م</div>
+                                    @if (order.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark">قيد التجهيز</span>
+                                    }
+                                    else if (order.Status == "Delivered")
+                                    {
+
+                                        <span class="badge bg-success">مكتمل</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge bg-secondary">@order.Status</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-box-open fs-1 mb-2"></i>
+                        <p>لا توجد طلبات سابقة.</p>
+                    </div>
+                }
+
+                <div class="mt-4 border-top pt-3">
+                    <a href="@Url.Action("Index", "Address")" class="btn btn-outline-primary w-100 fw-bold mb-2">
+                        <i class="fas fa-map-marker-alt me-2"></i> إدارة عناويني
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

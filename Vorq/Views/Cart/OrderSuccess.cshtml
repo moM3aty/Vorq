@@ -1,0 +1,56 @@
+﻿<!-- مسار الملف: Views/Cart/OrderSuccess.cshtml -->
+@{
+    ViewData["Title"] = "تم استلام الطلب";
+}
+
+<div class="container py-5 text-center" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+
+    <div style="width: 120px; height: 120px; background-color: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px; margin: 0 auto 30px auto; animation: scaleIn 0.5s ease-out;">
+        <i class="fas fa-check"></i>
+    </div>
+
+    <h2 class="fw-bold mb-3 text-success">شكراً لك، تم استلام طلبك بنجاح!</h2>
+    <p class="text-muted fs-5 mb-4">
+        رقم الطلب الخاص بك هو: <strong class="text-dark fs-4 ms-2">#@ViewBag.OrderId</strong>
+    </p>
+
+    <div class="alert alert-info border-0 rounded-3 d-inline-block text-start p-4 mx-auto shadow-sm mb-5" style="max-width: 600px;">
+        <h5 class="fw-bold text-primary mb-3"><i class="fas fa-info-circle me-2"></i> الخطوات التالية:</h5>
+        <ul class="mb-0 lh-lg text-muted">
+            <li>سنقوم بمراجعة طلبك والبدء في تجهيزه فوراً.</li>
+            <li>سيصلك إشعار وتحديث على حسابك عند بدء الشحن.</li>
+            <li>يمكنك تتبع حالة الطلب خطوة بخطوة من خلال لوحة التحكم الخاصة بك.</li>
+        </ul>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3">
+        <a href="@Url.Action("Details", "Order", new { id = ViewBag.OrderId })" class="btn-premium px-4 py-3">
+            <i class="fas fa-file-invoice me-2"></i> عرض الفاتورة والتتبع
+        </a>
+        <a href="@Url.Action("Index", "Product")" class="btn btn-light border fw-bold px-4 py-3 text-muted shadow-sm">
+            الاستمرار في التسوق
+        </a>
+    </div>
+</div>
+
+<style>
+    @@keyframes scaleIn {
+        0%
+
+    {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    80% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    }
+</style>

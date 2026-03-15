@@ -1,0 +1,133 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Banner/Edit.cshtml -->
+@model Vorq.Models.Banner
+@{
+    ViewData["Title"] = "تعديل حملة إعلانية";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">تعديل الإعلان</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة
+    </a>
+</div>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ImageDesktop" />
+    <input type="hidden" asp-for="ImageMobile" />
+    <input type="hidden" asp-for="MerchantId" />
+    <input type="hidden" asp-for="ApprovalStatus" />
+    <input type="hidden" asp-for="IsActive" />
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="premium-card">
+                @if (Model.ApprovalStatus == "Rejected")
+                {
+                    <div class="alert alert-danger border-0 mb-4 rounded-3">
+                        <h6 class="fw-bold"><i class="fas fa-ban me-2"></i> تم رفض هذا الإعلان مسبقاً للأسباب التالية:</h6>
+                        <p class="mb-0">@Model.AdminComment</p>
+                        <hr>
+                        <small>قم بتعديل البيانات وإعادة الإرسال للمراجعة مرة أخرى.</small>
+                    </div>
+                }
+
+                <h5 class="fw-bold mb-4 border-bottom pb-2">بيانات الإعلان</h5>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label asp-for="Title" class="form-label fw-bold">العنوان الرئيسي</label>
+                        <input asp-for="Title" class="form-control bg-light border-0" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Subtitle" class="form-label fw-bold">نص فرعي جذاب</label>
+                        <input asp-for="Subtitle" class="form-control bg-light border-0">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ButtonText" class="form-label fw-bold">نص الزر</label>
+                        <input asp-for="ButtonText" class="form-control bg-light border-0">
+                    </div>
+
+                    <div class="col-12 mt-4"><hr></div>
+                    <h6 class="fw-bold text-primary mb-2">نوع التوجيه</h6>
+
+                    <div class="col-md-4">
+                        <label asp-for="LinkType" class="form-label fw-bold">اختر النوع</label>
+                        <select asp-for="LinkType" id="linkTypeSelect" class="form-select bg-light border-0" onchange="toggleLinkInputs()">
+                            <option value="None">بدون توجيه</option>
+                            <option value="Product">منتج محدد</option>
+                            <option value="Category">قسم كامل</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">الوجهة المختارة</label>
+                        <div id="inputProduct" style="display:none;">
+                            <select name="LinkId" class="form-select bg-light border-0" asp-items="ViewBag.Products" id="productSelect" asp-for="LinkId">
+                                <option value="">-- اختر أحد منتجاتك --</option>
+                            </select>
+                        </div>
+                        <div id="inputCategory" style="display:none;">
+                            <select name="LinkId" class="form-select bg-light border-0" asp-items="ViewBag.Categories" id="categorySelect" asp-for="LinkId">
+                                <option value="">-- اختر القسم --</option>
+                            </select>
+                        </div>
+                        <div id="inputNone">
+                            <input type="text" class="form-control bg-light border-0 text-muted" value="إعلان للعرض فقط" disabled>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="premium-card text-center">
+                <h5 class="fw-bold mb-3 border-bottom pb-2 text-start">تصميم الإعلان الحالي</h5>
+                <img src="~/@Model.ImageDesktop" class="img-fluid rounded mb-3 border w-100" style="height: 120px; object-fit: cover;">
+
+                <div class="text-start mt-3">
+                    <label class="form-label fw-bold small text-muted">رفع تصميم جديد (لتغيير القديم فقط)</label>
+                    <input type="file" name="desktopFile" class="form-control bg-light border-0" accept="image/*">
+                </div>
+            </div>
+
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">فترة الحملة</h5>
+                <div class="mb-3">
+                    <label asp-for="StartDate" class="form-label fw-bold small">يبدأ من</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="EndDate" class="form-label fw-bold small">ينتهي في</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <button type="submit" class="btn-premium w-100 justify-content-center py-3 fs-5">
+                    <i class="fas fa-sync-alt me-2"></i> تحديث وإعادة الإرسال
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function toggleLinkInputs() {
+            var type = document.getElementById('linkTypeSelect').value;
+            document.getElementById('inputProduct').style.display = 'none';
+            document.getElementById('inputCategory').style.display = 'none';
+            document.getElementById('inputNone').style.display = 'none';
+
+            document.getElementById('productSelect').disabled = true;
+            document.getElementById('categorySelect').disabled = true;
+
+            if (type === 'Product') {
+                document.getElementById('inputProduct').style.display = 'block';
+                document.getElementById('productSelect').disabled = false;
+            } else if (type === 'Category') {
+                document.getElementById('inputCategory').style.display = 'block';
+                document.getElementById('categorySelect').disabled = false;
+            } else {
+                document.getElementById('inputNone').style.display = 'block';
+            }
+        }
+        toggleLinkInputs();
+    </script>
+}

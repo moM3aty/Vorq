@@ -1,0 +1,85 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Survey/Results.cshtml -->
+@model Vorq.Models.Survey
+@{
+    ViewData["Title"] = "نتائج الاستبيان";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">نتائج استبيان: @Model.Title</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة للاستبيانات
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="premium-card stat-card h-100 bg-gradient" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)); color: white;">
+            <div class="stat-info">
+                <h3 class="text-white-50">إجمالي المشاركات</h3>
+                <h2 class="text-white">@(Model.Responses?.Count ?? 0)</h2>
+            </div>
+            <div class="stat-icon" style="background-color: rgba(255, 208, 0, 0.2); color: var(--vorq-yellow);">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="premium-card h-100 d-flex flex-column justify-content-center">
+            <h5 class="fw-bold mb-3">تفاصيل الاستبيان</h5>
+            <div class="d-flex gap-4 text-muted small">
+                <span><i class="fas fa-calendar me-1 text-primary"></i> من: @Model.StartDate.ToString("dd MMM yyyy")</span>
+                <span><i class="fas fa-calendar-check me-1 text-danger"></i> إلى: @Model.EndDate.ToString("dd MMM yyyy")</span>
+                <span><i class="fas fa-bullseye me-1 text-warning"></i> الفئة: @Model.TargetAudience</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="premium-card">
+    <h5 class="fw-bold border-bottom pb-2 mb-4"><i class="fas fa-list-alt text-primary me-2"></i> الردود المسجلة</h5>
+
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>رقم الرد</th>
+                    <th>معرف المستخدم (User ID)</th>
+                    <th>تاريخ المشاركة</th>
+                    <th>الردود (JSON)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Responses != null && Model.Responses.Any())
+                {
+                    foreach (var response in Model.Responses.OrderByDescending(r => r.SubmittedAt))
+                    {
+                        <tr>
+                            <td class="fw-bold">#@response.Id</td>
+                            <td class="text-muted small" dir="ltr">@response.UserId</td>
+                            <td class="text-muted small" dir="ltr">@response.SubmittedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="text-start">
+                                <button class="btn btn-sm btn-outline-info rounded-pill px-3" type="button" data-bs-toggle="collapse" data-bs-target="#resp-@response.Id">
+                                    عرض الإجابات <i class="fas fa-chevron-down ms-1"></i>
+                                </button>
+                                <div class="collapse mt-2" id="resp-@response.Id">
+                                    <div class="card card-body bg-light border-0 p-2 small" dir="ltr" style="text-align: left;">
+                                        <code>@response.AnswerJson</code>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fs-1 mb-3"></i>
+                            <p>لا توجد أي ردود أو مشاركات في هذا الاستبيان حتى الآن.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

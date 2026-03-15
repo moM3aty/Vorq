@@ -1,0 +1,97 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Deal/Index.cshtml -->
+@model IEnumerable<Vorq.Models.GroupDeal>
+@{
+    ViewData["Title"] = "إدارة العروض الترويجية";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-percentage text-warning me-2"></i> عروضي الترويجية</h4>
+    <a href="@Url.Action("Create")" class="btn-premium btn-premium-yellow">
+        <i class="fas fa-plus"></i> تقديم عرض جديد
+    </a>
+</div>
+
+<div class="premium-card">
+    <div class="alert alert-info border-0 small mb-4">
+        <i class="fas fa-info-circle me-1"></i> إنشاء عرض ترويجي يتطلب موافقة إدارة المنصة قبل ظهوره للعملاء في الصفحة الرئيسية.
+    </div>
+
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>العرض</th>
+                    <th>المنتج المشمول</th>
+                    <th>نسبة / قيمة الخصم</th>
+                    <th>صلاحية العرض</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-start fw-bold text-primary">@item.Title</td>
+                        <td>
+                            @if (item.Product != null)
+                            {
+                                <div class="d-flex align-items-center gap-2 justify-content-center">
+                                    <img src="~/@item.Product.ImageUrl" style="width: 30px; height:30px; border-radius:4px; object-fit:cover;">
+                                    <span>@item.Product.Name</span>
+                                </div>
+                            }
+                            else if (item.Category != null)
+                            {
+                                <span class="badge bg-light text-dark border">كل قسم: @item.Category.Name</span>
+                            }
+                        </td>
+                        <td class="fw-bold text-success" dir="ltr">
+                            @(item.IsPercentage ? $"{item.DiscountValue}%" : $"{item.DiscountValue} ج.م")
+                        </td>
+                        <td class="small text-muted" dir="ltr">
+                            @item.StartDate.ToString("dd MMM") - @item.EndDate.ToString("dd MMM")
+                        </td>
+                        <td>
+                            @if (item.Status == "Approved" || item.IsActive)
+                            {
+                                <span class="badge-premium badge-success">نشط</span>
+                            }
+                            else if (item.Status == "Pending")
+                            {
+
+                                <span class="badge-premium badge-warning text-dark">قيد المراجعة</span>
+                            }
+                            else if (item.Status == "Expired")
+                            {
+
+                                <span class="badge-premium badge-secondary">منتهي</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-danger">@item.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('هل تريد إيقاف وحذف هذا العرض؟');">
+                                <button type="submit" class="btn btn-sm btn-light border text-danger rounded-pill px-3">
+                                    <i class="fas fa-trash me-1"></i> حذف
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="fas fa-tags fs-1 mb-3"></i>
+                            <p>لا توجد عروض ترويجية نشطة حالياً. قم بإنشاء عرض لزيادة مبيعاتك!</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

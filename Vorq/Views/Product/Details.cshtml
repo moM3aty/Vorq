@@ -1,0 +1,288 @@
+﻿<!-- مسار الملف: Views/Product/Details.cshtml -->
+@model Vorq.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    var relatedProducts = ViewBag.RelatedProducts as List<Vorq.Models.Product>;
+    var reviews = ViewBag.Reviews as List<Vorq.Models.ProductReview>;
+    bool isWishlisted = ViewBag.IsWishlisted == true;
+}
+
+<div class="container py-5">
+    <div class="premium-card mb-5">
+        <div class="row g-5">
+            <!-- Product Gallery -->
+            <div class="col-lg-5">
+                <div class="position-relative mb-3 border rounded-3 overflow-hidden" style="height: 400px; background: #fff;">
+                    <img id="mainProductImage" src="~/@Model.ImageUrl" alt="@Model.Name" class="w-100 h-100" style="object-fit: contain;">
+                    <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-3 shadow-sm text-danger" style="width: 40px; height: 40px;" onclick="addToWishlist(@Model.Id, this)">
+                        <i class="@(isWishlisted ? "fas" : "far") fa-heart"></i>
+                    </button>
+                </div>
+                <!-- Thumbnails -->
+                @if (Model.Images != null && Model.Images.Any())
+                {
+                    <div class="d-flex gap-2 overflow-auto pb-2">
+                        <img src="~/@Model.ImageUrl" class="border rounded cursor-pointer" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src = this.src;">
+                        @foreach (var img in Model.Images)
+                        {
+                            <img src="~/@img.ImageUrl" class="border rounded cursor-pointer" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;" onclick="document.getElementById('mainProductImage').src = this.src;">
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-lg-7">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small">
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")" class="text-decoration-none">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", new { categoryId = Model.CategoryId })" class="text-decoration-none">@Model.Category?.Name</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+                    </ol>
+                </nav>
+
+                <h2 class="fw-bold mb-2">@Model.Name</h2>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="text-warning">
+                        @for (int i = 0; i < Math.Round((double)ViewBag.AverageRating); i++)
+                        {
+                            <i class="fas fa-star"></i>
+                        }
+                        @for (int i = (int)Math.Round((double)ViewBag.AverageRating); i < 5; i++)
+                        {
+                            <i class="far fa-star text-muted"></i>
+                        }
+                        <span class="text-muted small ms-1">(@ViewBag.ReviewCount تقييم)</span>
+                    </div>
+                    <span class="badge bg-light text-dark border"><i class="fas fa-store text-primary"></i> البائع: @(Model.Merchant?.ShopName ?? "Vorq")</span>
+                </div>
+
+                <div class="mb-4">
+                    <h1 class="fw-bold text-primary mb-0">@Model.Price.ToString("N2") <span class="fs-5 text-muted fw-normal">ج.م</span></h1>
+                    @if (Model.OldPrice.HasValue && Model.OldPrice > Model.Price)
+                    {
+                        <span class="text-muted text-decoration-line-through">@Model.OldPrice?.ToString("N2") ج.م</span>
+                        var discount = Math.Round((1 - (Model.Price / Model.OldPrice.Value)) * 100);
+                        <span class="badge bg-danger ms-2">خصم @discount%</span>
+                    }
+                </div>
+
+                <p class="text-muted mb-4" style="line-height: 1.8;">@Model.Description</p>
+
+                <!-- Price Tiers for Wholesale (If any) -->
+                @if (Model.PriceTiers != null && Model.PriceTiers.Any())
+                {
+                    <div class="alert alert-info border-0 rounded-3 mb-4">
+                        <h6 class="fw-bold mb-2"><i class="fas fa-box-open me-1"></i> أسعار الجملة المتوفرة:</h6>
+                        <ul class="mb-0 list-unstyled small">
+                            @foreach (var tier in Model.PriceTiers.OrderBy(t => t.MinQuantity))
+                            {
+                                <li>عند طلب <strong>@tier.MinQuantity</strong> إلى <strong>@tier.MaxQuantity</strong> قطع -> السعر: <strong>@tier.UnitPrice.ToString("N2") ج.م</strong> /قطعة</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <!-- Options Form -->
+                <div class="row g-3 align-items-end mb-4">
+                    @if (Model.ProductColors != null && Model.ProductColors.Any())
+                    {
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">اختر اللون</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                @foreach (var color in Model.ProductColors)
+                                {
+                                    <div class="form-check color-option p-0">
+                                        <input class="form-check-input d-none" type="radio" name="selectedColor" id="color_@color.Id" value="@color.ColorHex" data-name="@color.ColorName" @(color == Model.ProductColors.First() ? "checked" : "")>
+                                        <label class="form-check-label rounded-circle border shadow-sm cursor-pointer" for="color_@color.Id" style="width: 35px; height: 35px; background-color: @color.ColorHex; display: inline-block; position: relative;" title="@color.ColorName"></label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-3 col-6">
+                        <label class="form-label fw-bold small text-muted">الكمية</label>
+                        <input type="number" id="buyQty" class="form-control bg-light border-0 fw-bold text-center" value="1" min="1" max="@Model.StockQuantity">
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <p class="mb-2 text-muted small fw-bold">المخزون المتاح: <span class="@(Model.StockQuantity > 0 ? "text-success" : "text-danger")">@Model.StockQuantity</span></p>
+                    </div>
+                </div>
+
+                @if (Model.StockQuantity > 0)
+                {
+                    <button class="btn-premium w-100 justify-content-center py-3 fs-5" onclick="addCurrentToCart()">
+                        <i class="fas fa-shopping-cart me-2"></i> إضافة إلى السلة
+                    </button>
+                }
+                else
+                {
+                    <button class="btn btn-secondary w-100 py-3 fs-5 fw-bold" disabled>
+                        <i class="fas fa-ban me-2"></i> نفد من المخزون
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs (Details & Reviews) -->
+    <div class="premium-card p-0 overflow-hidden mb-5">
+        <ul class="nav nav-pills nav-fill p-2 bg-light border-bottom" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold rounded-3" data-bs-toggle="tab" data-bs-target="#descTab" type="button">المواصفات والتفاصيل</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold rounded-3" data-bs-toggle="tab" data-bs-target="#reviewsTab" type="button">التقييمات والآراء (@ViewBag.ReviewCount)</button>
+            </li>
+        </ul>
+        <div class="tab-content p-4">
+            <div class="tab-pane fade show active" id="descTab">
+                <h5 class="fw-bold mb-3">وصف المنتج</h5>
+                <p style="white-space: pre-line; line-height: 1.8;">@Model.Description</p>
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item bg-transparent d-flex justify-content-between"><span class="text-muted">الماركة:</span> <strong>@(Model.Brand ?? "غير محدد")</strong></li>
+                            <li class="list-group-item bg-transparent d-flex justify-content-between"><span class="text-muted">كود المنتج (SKU):</span> <strong dir="ltr">@Model.SKU</strong></li>
+                            <li class="list-group-item bg-transparent d-flex justify-content-between"><span class="text-muted">الباركود:</span> <strong dir="ltr">@Model.Barcode</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="reviewsTab">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">آراء العملاء</h5>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <a href="@Url.Action("Create", "Review", new { productId = Model.Id })" class="btn btn-outline-primary fw-bold rounded-pill px-4">أضف تقييمك</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-secondary fw-bold rounded-pill px-4">سجل الدخول للتقييم</a>
+                    }
+                </div>
+
+                @if (reviews != null && reviews.Any())
+                {
+                    <div class="row g-4">
+                        @foreach (var review in reviews)
+                        {
+                            <div class="col-md-6">
+                                <div class="bg-light p-3 rounded-3 h-100 border">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong class="text-primary">@review.User?.FullName</strong>
+                                        <div class="text-warning small">
+                                            @for (int i = 0; i < review.Rating; i++)
+                                            {
+                                                <i class="fas fa-star"></i>
+                                            }
+                                            @for (int i = review.Rating; i < 5; i++)
+                                            {
+                                                <i class="far fa-star text-muted"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="mb-1">"@review.Comment"</p>
+                                    <small class="text-muted" dir="ltr">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="far fa-comments fs-1 mb-2"></i>
+                        <p>لا توجد تقييمات لهذا المنتج بعد. كن أول من يضيف تقييم!</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    @if (relatedProducts != null && relatedProducts.Any())
+    {
+        <h4 class="fw-bold mb-4">منتجات مشابهة</h4>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+            @foreach (var rp in relatedProducts)
+            {
+                <div class="col">
+                    <div class="product-card">
+                        <div class="product-img-wrapper">
+                            <img src="~/@rp.ImageUrl" alt="@rp.Name">
+                            <div class="product-actions">
+                                <a href="@Url.Action("Details", new { id = rp.Id })" class="btn-icon"><i class="fas fa-eye"></i></a>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <a href="@Url.Action("Details", new { id = rp.Id })" class="product-title">@rp.Name</a>
+                            <div class="product-price-row mt-2">
+                                <div class="price-current">@rp.Price.ToString("N2") <small class="fs-6 text-muted">ج.م</small></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <style>
+        .color-option input:checked + label {
+            border: 3px solid var(--vorq-blue) !important;
+            transform: scale(1.1);
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        function addCurrentToCart() {
+            const qty = parseInt(document.getElementById('buyQty').value) || 1;
+            const colorInput = document.querySelector('input[name="selectedColor"]:checked');
+            const colorHex = colorInput ? colorInput.value : '';
+            const colorName = colorInput ? colorInput.getAttribute('data-name') : '';
+
+            // Server-side check for Merchant info & validation
+            $.post('/Cart/AddItem', {
+                productId: @Model.Id,
+                quantity: qty,
+                colorHex: colorHex,
+                colorName: colorName
+            }, function(response) {
+                if(response.success) {
+                    // Store in LocalStorage
+                    let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+                    let existingItem = cart.find(i => i.Id == @Model.Id && i.ColorHex == colorHex);
+
+                    if(existingItem) {
+                        existingItem.Qty += qty;
+                    } else {
+                        cart.push({
+                            Id: response.product.id,
+                            Qty: qty,
+                            Name: response.product.name,
+                            Price: response.product.price,
+                            Image: response.product.image,
+                            ColorName: response.product.colorName,
+                            ColorHex: response.product.colorHex,
+                            MerchantId: response.product.merchantId,
+                            ShopName: response.product.shopName
+                        });
+                    }
+
+                    localStorage.setItem('vorqCart', JSON.stringify(cart));
+                    updateCartBadge();
+                    alert('تمت الإضافة للسلة بنجاح!');
+                } else {
+                    alert(response.message);
+                }
+            });
+        }
+    </script>
+}

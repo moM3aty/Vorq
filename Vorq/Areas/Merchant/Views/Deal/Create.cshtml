@@ -1,0 +1,77 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Deal/Create.cshtml -->
+@model Vorq.Models.GroupDeal
+@{
+    ViewData["Title"] = "تقديم عرض ترويجي جديد";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">إضافة عرض / صفقة ترويجية</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة
+    </a>
+</div>
+
+<form asp-action="Create" method="post">
+    <div class="row g-4">
+        <!-- Main Info -->
+        <div class="col-lg-8">
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">بيانات العرض</h5>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label asp-for="Title" class="form-label fw-bold">عنوان العرض الجذاب <span class="text-danger">*</span></label>
+                        <input asp-for="Title" class="form-control bg-light border-0" required placeholder="مثال: تحطيم أسعار الصيف، خصم حصري...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">المنتج المشمول بالعرض</label>
+                        <select asp-for="ProductId" class="form-select bg-light border-0" asp-items="ViewBag.Products">
+                            <option value="">-- اختر منتج محدد --</option>
+                        </select>
+                        <small class="text-muted">أو اتركها فارغة واختر قسماً كاملاً</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">القسم المشمول بالعرض</label>
+                        <select asp-for="CategoryId" class="form-select bg-light border-0" asp-items="ViewBag.Categories">
+                            <option value="">-- اختر قسم كامل --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">قيمة الخصم <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0">
+                                <input type="checkbox" asp-for="IsPercentage" class="form-check-input mt-0"> نسبة %
+                            </span>
+                            <input asp-for="DiscountValue" type="number" step="0.01" class="form-control bg-light border-0" required placeholder="أدخل القيمة">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">الحد الأقصى لاستخدام العرض</label>
+                        <input asp-for="TargetQuantity" type="number" value="10" class="form-control bg-light border-0" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="col-lg-4">
+            <div class="premium-card">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">فترة صلاحية العرض</h5>
+                <div class="mb-3">
+                    <label asp-for="StartDate" class="form-label fw-bold">تاريخ ووقت البدء <span class="text-danger">*</span></label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="EndDate" class="form-label fw-bold">تاريخ ووقت الانتهاء <span class="text-danger">*</span></label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control bg-light border-0" required>
+                </div>
+                <hr>
+                <div class="alert alert-info border-0 small">
+                    <i class="fas fa-info-circle me-1"></i> سيتم مراجعة العرض من قبل إدارة المنصة قبل اعتماده وظهوره للعملاء.
+                </div>
+                <button type="submit" class="btn-premium w-100 justify-content-center">
+                    <i class="fas fa-paper-plane me-2"></i> إرسال العرض للمراجعة
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

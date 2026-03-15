@@ -1,0 +1,76 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Restock/Index.cshtml -->
+@model IEnumerable<Vorq.Models.RestockSubscription>
+@{
+    ViewData["Title"] = "طلبات توفر المنتجات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0 text-primary"><i class="fas fa-envelope-open-text me-2"></i> طلبات العملاء (إشعار عند التوفر)</h4>
+    <a href="@Url.Action("LowStock")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-exclamation-triangle text-danger"></i> عرض النواقص
+    </a>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>تاريخ الطلب</th>
+                    <th>المنتج</th>
+                    <th>التاجر</th>
+                    <th>إيميل العميل</th>
+                    <th>حالة الإشعار</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="small text-muted" dir="ltr">@item.RequestDate.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td class="fw-bold text-start">
+                            @item.Product?.Name
+                            @if (item.Product?.StockQuantity > 0)
+                            {
+                                <span class="badge bg-success ms-2">متوفر الآن</span>
+                            }
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@(item.Product?.Merchant?.ShopName ?? "Vorq")</span></td>
+                        <td class="fw-bold text-primary">@item.Email</td>
+                        <td>
+                            @if (item.IsNotified)
+                            {
+                                <span class="badge-premium badge-success"><i class="fas fa-check"></i> تم الإرسال</span>
+                            }
+                            else
+                            {
+                                <span class="badge-premium badge-warning text-dark"><i class="fas fa-clock"></i> قيد الانتظار</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!item.IsNotified && item.Product?.StockQuantity > 0)
+                            {
+                                <form asp-action="MarkAsNotified" asp-route-id="@item.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-success fw-bold rounded-pill">
+                                        <i class="fas fa-paper-plane me-1"></i> إرسال إشعار
+                                    </button>
+                                </form>
+                            }
+                            else if (!item.IsNotified)
+                            {
+                                <button class="btn btn-sm btn-light border text-muted rounded-pill" disabled title="لا يوجد مخزون كافي">
+                                    غير متوفر
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5">لا توجد طلبات.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

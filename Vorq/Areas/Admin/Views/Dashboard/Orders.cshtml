@@ -1,0 +1,115 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Dashboard/Orders.cshtml -->
+@model IEnumerable<Vorq.Models.Order>
+@{
+    ViewData["Title"] = "إدارة طلبات الموقع";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-shopping-cart text-primary me-2"></i> كافة الطلبات</h4>
+</div>
+
+<div class="premium-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-muted fw-bold">بحث</label>
+            <input type="text" name="q" value="@Context.Request.Query["q"]" class="form-control bg-light border-0" placeholder="رقم الطلب، اسم العميل، الهاتف...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted fw-bold">حالة الطلب</label>
+            <select name="status" class="form-select bg-light border-0">
+                <option value="">الكل</option>
+                <option value="Pending" selected="@(Context.Request.Query["status"] == "Pending")">قيد الانتظار</option>
+                <option value="AwaitingPayment" selected="@(Context.Request.Query["status"] == "AwaitingPayment")">بانتظار الدفع</option>
+                <option value="Shipped" selected="@(Context.Request.Query["status"] == "Shipped")">تم الشحن</option>
+                <option value="Delivered" selected="@(Context.Request.Query["status"] == "Delivered")">تم التسليم</option>
+                <option value="Cancelled" selected="@(Context.Request.Query["status"] == "Cancelled")">ملغي</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted fw-bold">التاريخ</label>
+            <input type="date" name="date" value="@Context.Request.Query["date"]" class="form-control bg-light border-0">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-secondary fw-bold flex-grow-1"><i class="fas fa-filter"></i> فلترة</button>
+            <button type="submit" asp-action="ExportOrdersToExcel" formmethod="post" class="btn btn-success fw-bold flex-grow-1"><i class="fas fa-file-excel"></i> تصدير</button>
+        </div>
+    </form>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>رقم الطلب</th>
+                    <th>تاريخ الطلب</th>
+                    <th>بيانات العميل</th>
+                    <th>طريقة الدفع</th>
+                    <th>الإجمالي</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">#@order.Id</td>
+                        <td class="small text-muted" dir="ltr">@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="text-start">
+                            <div class="fw-bold">@order.CustomerName</div>
+                            <div class="small text-muted" dir="ltr">@order.Phone</div>
+                        </td>
+                        <td>
+                            @if (order.PaymentMethod == "Cash")
+                            {
+                                <span class="badge bg-light text-success border"><i class="fas fa-money-bill-wave"></i> كاش</span>
+                            }
+                            else if (order.PaymentMethod == "Wallet")
+                            {
+
+                                <span class="badge bg-light text-primary border"><i class="fas fa-wallet"></i> محفظة</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-light text-info border"><i class="fas fa-university"></i> تحويل</span>
+                            }
+                        </td>
+                        <td class="fw-bold text-success">@order.TotalAmount.ToString("N2") ج.م</td>
+                        <td>
+                            @if (order.Status == "Pending")
+                            {
+                                <span class="badge-premium badge-warning text-dark">انتظار</span>
+                            }
+                            else if (order.Status == "Delivered")
+                            {
+
+                                <span class="badge-premium badge-success">تم التسليم</span>
+                            }
+                            else if (order.Status == "Cancelled")
+                            {
+
+                                <span class="badge-premium badge-danger">ملغي</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge-premium badge-info">@order.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@Url.Action("OrderDetails", new { id = order.Id })" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3">
+                                تفاصيل <i class="fas fa-arrow-left ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-muted py-5">لا توجد طلبات مطابقة للبحث.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

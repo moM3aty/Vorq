@@ -1,0 +1,252 @@
+﻿<!-- مسار الملف: Views/Cart/Checkout.cshtml -->
+@{
+    ViewData["Title"] = "إتمام الطلب";
+}
+
+<div class="container py-5">
+    <h3 class="fw-bold mb-4 border-bottom pb-2">خطوات إتمام الدفع والشحن</h3>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="premium-card mb-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-map-marker-alt text-danger me-2"></i> بيانات التوصيل</h5>
+                <form id="checkoutForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">الاسم بالكامل</label>
+                            <input type="text" id="custName" class="form-control bg-light border-0" value="@ViewBag.FullName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">رقم الهاتف للتواصل</label>
+                            <input type="tel" id="custPhone" class="form-control bg-light border-0" value="@ViewBag.Phone" required dir="ltr">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">المحافظة</label>
+                            <select id="governorateSelect" class="form-select bg-light border-0" required onchange="loadCities()">
+                                <option value="">-- اختر المحافظة --</option>
+                                @foreach (var gov in ViewBag.GovernoratesList.Items)
+                                {
+                                    <option value="@gov" selected="@(ViewBag.Governorate == gov.ToString())">@gov</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">المدينة / المنطقة</label>
+                            <select id="citySelect" class="form-select bg-light border-0" required onchange="calculateShipping()">
+                                <option value="">-- اختر المنطقة --</option>
+                                @if (!string.IsNullOrEmpty(ViewBag.City))
+                                {
+                                    <option value="@ViewBag.City" selected>@ViewBag.City</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">العنوان التفصيلي (الشارع، العمارة، الشقة)</label>
+                            <input type="text" id="custAddress" class="form-control bg-light border-0" value="@ViewBag.Address" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">موعد التسليم المفضل</label>
+                            <select id="deliverySlot" class="form-select bg-light border-0">
+                                <option value="Any">أي وقت</option>
+                                <option value="Morning">صباحاً (9ص - 3م)</option>
+                                <option value="Evening">مساءً (3م - 9م)</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">ملاحظات إضافية لمندوب الشحن (اختياري)</label>
+                            <textarea id="custNotes" class="form-control bg-light border-0" rows="2"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="premium-card">
+                <h5 class="fw-bold mb-3"><i class="fas fa-credit-card text-primary me-2"></i> طريقة الدفع</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="btn btn-outline-success w-100 text-start p-3 d-block border" style="border-radius: 12px; cursor:pointer;">
+                            <input type="radio" name="paymentMethod" value="Cash" class="form-check-input me-2" checked>
+                            <i class="fas fa-money-bill-wave fs-4 mb-2 d-block text-center"></i>
+                            <div class="text-center fw-bold">الدفع عند الاستلام</div>
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="btn btn-outline-primary w-100 text-start p-3 d-block border" style="border-radius: 12px; cursor:pointer;">
+                            <input type="radio" name="paymentMethod" value="Wallet" class="form-check-input me-2">
+                            <i class="fas fa-wallet fs-4 mb-2 d-block text-center"></i>
+                            <div class="text-center fw-bold">محفظة الموقع</div>
+                        </label>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="btn btn-outline-info w-100 text-start p-3 d-block border" style="border-radius: 12px; cursor:pointer;">
+                            <input type="radio" name="paymentMethod" value="BankTransfer" class="form-check-input me-2">
+                            <i class="fas fa-university fs-4 mb-2 d-block text-center"></i>
+                            <div class="text-center fw-bold">تحويل بنكي</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="col-lg-5">
+            <div class="premium-card position-sticky" style="top: 100px;">
+                <h5 class="fw-bold border-bottom pb-3 mb-3">ملخص الفاتورة</h5>
+
+                <div id="checkoutItemsList" class="mb-4" style="max-height: 250px; overflow-y: auto;">
+                    <!-- JS Injected Items -->
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">المجموع الفرعي:</span>
+                    <span class="fw-bold" id="chkSubTotal">0.00 ج.م</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">الضرائب (14%):</span>
+                    <span class="fw-bold" id="chkTax">0.00 ج.م</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">رسوم الشحن:</span>
+                    <span class="fw-bold text-danger" id="chkShipping">اختر المحافظة والمنطقة</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 bg-light p-3 rounded-3">
+                    <span class="fw-bold fs-5">الإجمالي النهائي:</span>
+                    <span class="fw-bold fs-3 text-success" id="chkFinalTotal">0.00 ج.م</span>
+                </div>
+
+                <button type="button" class="btn-premium w-100 justify-content-center py-3 fs-5" onclick="submitOrder()">
+                    <i class="fas fa-check-circle me-2"></i> تأكيد وإرسال الطلب
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let orderSubTotal = 0;
+        let orderShipping = 0;
+
+        $(document).ready(function() {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            if(cart.length === 0) { window.location.href = '/Cart'; return; }
+
+            // Load initial items summary
+            $.ajax({
+                url: '/Cart/GetCartDetails',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(cart.map(i => ({ Id: i.Id, Qty: i.Qty }))),
+                success: function(items) {
+                    let html = '';
+                    orderSubTotal = 0;
+                    items.forEach(i => {
+                        let t = i.price * i.qty;
+                        orderSubTotal += t;
+                        html += `
+                            <div class="d-flex align-items-center gap-3 mb-2 pb-2 border-bottom">
+                                <img src="/${i.image}" style="width:50px; height:50px; border-radius:8px; object-fit:cover;">
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold small text-truncate" style="max-width: 200px;">${i.name}</div>
+                                    <div class="text-muted small">${i.price} x ${i.qty}</div>
+                                </div>
+                                <div class="fw-bold text-success">${t.toFixed(2)}</div>
+                            </div>
+                        `;
+                    });
+                    $('#checkoutItemsList').html(html);
+                    updateTotals();
+
+                    if($('#governorateSelect').val()) { loadCities(true); }
+                }
+            });
+        });
+
+        function updateTotals() {
+            let tax = orderSubTotal * 0.14;
+            let final = orderSubTotal + tax + orderShipping;
+
+            $('#chkSubTotal').text(orderSubTotal.toFixed(2) + ' ج.م');
+            $('#chkTax').text(tax.toFixed(2) + ' ج.م');
+            $('#chkFinalTotal').text(final.toFixed(2) + ' ج.م');
+        }
+
+        function loadCities(initLoad = false) {
+            let gov = $('#governorateSelect').val();
+            if(!gov) return;
+
+            $.get('/Cart/GetCities', { governorate: gov }, function(cities) {
+                let options = '<option value="">-- اختر المنطقة --</option><option value="All">مناطق أخرى</option>';
+                cities.forEach(c => { options += `<option value="${c}">${c}</option>`; });
+
+                let currentVal = $('#citySelect').val();
+                $('#citySelect').html(options);
+
+                if(initLoad && currentVal) {
+                    $('#citySelect').val(currentVal);
+                    calculateShipping();
+                } else {
+                    $('#chkShipping').text('اختر المنطقة');
+                    orderShipping = 0;
+                    updateTotals();
+                }
+            });
+        }
+
+        function calculateShipping() {
+            let gov = $('#governorateSelect').val();
+            let city = $('#citySelect').val();
+            if(!gov || !city) return;
+
+            $.get('/Cart/GetShippingCost', { governorate: gov, city: city }, function(res) {
+                orderShipping = res.cost;
+                $('#chkShipping').text('+' + orderShipping.toFixed(2) + ' ج.م');
+                updateTotals();
+            });
+        }
+
+        function submitOrder() {
+            const form = document.getElementById('checkoutForm');
+            if(!form.checkValidity()) { form.reportValidity(); return; }
+
+            if(orderShipping === 0 && $('#citySelect').val() === "") {
+                alert('يرجى تحديد المحافظة والمدينة لحساب مصاريف الشحن.');
+                return;
+            }
+
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            let payload = {
+                ShopName: $('#custName').val(),
+                Phone: $('#custPhone').val(),
+                Governorate: $('#governorateSelect').val(),
+                City: $('#citySelect').val(),
+                Address: $('#custAddress').val(),
+                DeliverySlot: $('#deliverySlot').val(),
+                Notes: $('#custNotes').val(),
+                PaymentMethod: $('input[name="paymentMethod"]:checked').val(),
+                ShippingCost: orderShipping,
+                Items: cart
+            };
+
+            $.ajax({
+                url: '/Cart/PlaceOrder',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function(res) {
+                    if(res.success) {
+                        localStorage.removeItem('vorqCart'); // Clear cart
+                        window.location.href = '/Cart/OrderSuccess/' + res.orderId;
+                    } else {
+                        alert(res.message);
+                    }
+                }
+            });
+        }
+    </script>
+}

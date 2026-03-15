@@ -1,0 +1,102 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Profile/Index.cshtml -->
+@model Vorq.Models.ApplicationUser
+@{
+    ViewData["Title"] = "إعدادات المتجر والحساب";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-user-cog text-primary me-2"></i> إعدادات حساب التاجر</h4>
+</div>
+
+<div class="row g-4">
+    <!-- General Settings Form -->
+    <div class="col-lg-7">
+        <div class="premium-card h-100">
+            <h5 class="fw-bold mb-4 border-bottom pb-2">البيانات الأساسية ومعلومات المتجر</h5>
+            <form asp-action="UpdateProfile" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">الاسم بالكامل</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="fas fa-user text-muted"></i></span>
+                            <input name="FullName" value="@Model.FullName" class="form-control bg-light border-0" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">اسم المتجر (البراند)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="fas fa-store text-warning"></i></span>
+                            <input name="ShopName" value="@Model.ShopName" class="form-control bg-light border-0" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">رقم الهاتف (لا يمكن تعديله)</label>
+                        <div class="input-group" dir="ltr">
+                            <input value="@Model.PhoneNumber" class="form-control bg-light border-0 text-muted" readonly disabled>
+                            <span class="input-group-text bg-light border-0"><i class="fas fa-phone text-muted"></i></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">رقم السجل التجاري</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="fas fa-file-invoice text-muted"></i></span>
+                            <input name="CommercialRegister" value="@Model.CommercialRegister" class="form-control bg-light border-0" required>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2 text-danger">تغيير كلمة المرور (اختياري)</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <input type="password" name="CurrentPassword" class="form-control bg-light border-0" placeholder="كلمة المرور الحالية (اتركها فارغة إذا لم ترد التغيير)">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="password" name="NewPassword" class="form-control bg-light border-0" placeholder="كلمة المرور الجديدة">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="password" name="ConfirmPassword" class="form-control bg-light border-0" placeholder="تأكيد كلمة المرور الجديدة">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-premium w-100 justify-content-center">
+                    <i class="fas fa-save me-2"></i> حفظ الإعدادات وتحديث البيانات
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Verification Status Banner -->
+    <div class="col-lg-5">
+        <div class="premium-card h-100 text-center bg-gradient position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)); color: white;">
+            <!-- Background Shape -->
+            <i class="fas fa-certificate position-absolute" style="font-size: 150px; opacity: 0.05; right: -20px; top: -20px;"></i>
+
+            <div class="position-relative z-index-1 mt-4">
+                @if (Model.IsVerifiedMerchant)
+                {
+                    <div style="width: 80px; height: 80px; background-color: var(--success); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto; border: 4px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">متجر موثق ومعتمد</h4>
+                    <p class="text-white-50">حسابك مفعل بالكامل، يمكنك إضافة منتجات، إطلاق عروض، وتلقي الطلبات وسحب الأرباح بدون قيود.</p>
+                }
+                else
+                {
+                    <div style="width: 80px; height: 80px; background-color: var(--warning); color: var(--dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto; border: 4px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">الحساب قيد المراجعة</h4>
+                    <p class="text-white-50">لم يتم توثيق حسابك بعد من قبل إدارة المنصة. بعض الصلاحيات قد تكون مقيدة حتى يتم الاعتماد النهائي.</p>
+                }
+
+                <hr class="border-light opacity-25 my-4">
+
+                <div class="text-start">
+                    <p class="mb-2"><i class="fas fa-envelope me-2 text-warning"></i> البريد: <strong>@Model.Email</strong></p>
+                    <p class="mb-0"><i class="fas fa-calendar-alt me-2 text-warning"></i> تاريخ الانضمام: <strong dir="ltr">@Model.CreatedAt.ToString("yyyy-MM-dd")</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

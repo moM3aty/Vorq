@@ -1,0 +1,203 @@
+﻿<!-- مسار الملف: Views/Home/Index.cshtml -->
+@model IEnumerable<Vorq.Models.Product>
+@{
+    ViewData["Title"] = "الرئيسية";
+    var banners = ViewBag.Banners as List<Vorq.Models.Banner>;
+    var categories = ViewBag.Categories as List<Vorq.Models.Category>;
+}
+
+<!-- Survey Popup (If exists) -->
+@if (ViewBag.ShowSurveyPopup == true)
+{
+    <div class="modal fade" id="surveyModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 20px; border: none; background: var(--bg-card);">
+                <div class="modal-body text-center p-5">
+                    <div style="width: 80px; height: 80px; background: rgba(255, 208, 0, 0.2); color: var(--vorq-yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px auto;">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3">@ViewBag.PopupSurveyTitle</h3>
+                    <p class="text-muted mb-4">رأيك يهمنا جداً لتحسين خدماتنا. هل تود المشاركة في هذا الاستبيان القصير؟</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="button" class="btn btn-light fw-bold px-4" data-bs-dismiss="modal">لاحقاً</button>
+                        <a href="@Url.Action("Take", "UserSurvey", new { id = ViewBag.PopupSurveyId })" class="btn-premium btn-premium-yellow px-4">مشاركة الآن</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="container mt-4">
+    <!-- Hero Banners -->
+    @if (banners != null && banners.Any())
+    {
+        <div id="heroCarousel" class="carousel slide hero-carousel mb-5" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @for (int i = 0; i < banners.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <img src="~/@banners[i].ImageDesktop" class="d-block w-100" alt="@banners[i].Title" onerror="this.onerror=null;this.src='/images/logo.jpg';this.style.objectFit='contain';this.style.backgroundColor='#ffffff';this.style.padding='20px';">
+                        <div class="carousel-caption d-none d-md-block" style="background: rgba(11, 17, 32, 0.7); border-radius: 12px; padding: 20px; backdrop-filter: blur(5px);">
+                            <h2 class="fw-bold text-white mb-2">@banners[i].Title</h2>
+                            @if (!string.IsNullOrEmpty(banners[i].Subtitle))
+                            {
+                                <p class="fs-5 text-warning">@banners[i].Subtitle</p>
+                            }
+
+                            @if (banners[i].LinkType == "Category")
+                            {
+                                <a href="@Url.Action("Index", "Product", new { categoryId = banners[i].LinkId })" class="btn-premium btn-premium-yellow mt-2">تسوق الآن</a>
+                            }
+                            else if (banners[i].LinkType == "Product")
+                            {
+                                <a href="@Url.Action("Details", "Product", new { id = banners[i].LinkId })" class="btn-premium btn-premium-yellow mt-2">عرض المنتج</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            @if (banners.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+            }
+        </div>
+    }
+
+    <!-- Categories Section -->
+    @if (categories != null && categories.Any())
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
+            <h3 class="fw-bold m-0">تسوق حسب القسم</h3>
+            <a href="@Url.Action("Index", "Product")" class="text-decoration-none fw-bold" style="color: var(--vorq-blue);">عرض الكل <i class="fas fa-angle-left ms-1"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-4 mb-5">
+            @foreach (var cat in categories)
+            {
+                <div class="col">
+                    <a href="@Url.Action("Index", "Product", new { categoryId = cat.Id })" class="category-item">
+                        <div class="category-icon-wrapper">
+                            @if (!string.IsNullOrEmpty(cat.ImageUrl) && !cat.ImageUrl.Contains("default"))
+                            {
+                                <img src="~/@cat.ImageUrl" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.onerror=null;this.src='/images/logo.jpg';this.style.objectFit='contain';this.style.backgroundColor='#ffffff';this.style.padding='5px';">
+                            }
+                            else
+                            {
+                                <i class="@(string.IsNullOrEmpty(cat.IconClass) ? "fas fa-tag" : cat.IconClass)"></i>
+                            }
+                        </div>
+                        <div class="category-name">@cat.Name</div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Featured Products -->
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
+        <h3 class="fw-bold m-0">وصل حديثاً</h3>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+        @foreach (var product in Model)
+        {
+            <div class="col">
+                <div class="product-card">
+                    <div class="product-img-wrapper">
+                        <img src="~/@product.ImageUrl" alt="@product.Name" onerror="this.onerror=null;this.src='/images/logo.jpg';this.style.objectFit='contain';this.style.backgroundColor='#ffffff';this.style.padding='10px';">
+                        <div class="product-actions">
+                            <button type="button" class="btn-icon" onclick="addToWishlist(@product.Id, this)" title="إضافة للمفضلة">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="btn-icon" title="التفاصيل">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">@product.Category?.Name</div>
+                        <a href="@Url.Action("Details", "Product", new { id = product.Id })" class="product-title">@product.Name</a>
+
+                        <div class="product-price-row mt-2">
+                            <div>
+                                <div class="price-current">@product.Price.ToString("N2") <small class="fs-6 text-muted">ج.م</small></div>
+                                @if (product.OldPrice.HasValue && product.OldPrice > product.Price)
+                                {
+                                    <div class="price-old">@product.OldPrice?.ToString("N2") ج.م</div>
+                                }
+                            </div>
+                            <button type="button" class="btn btn-light rounded-circle text-primary border shadow-sm" style="width: 40px; height:40px;" onclick="addToCartQuick('@product.Id', '@product.Name', @product.Price, '@product.ImageUrl')" title="أضف للسلة">
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center text-muted py-5 w-100">
+                <i class="fas fa-box-open fs-1 mb-3"></i>
+                <p>لا توجد منتجات مضافة حالياً.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Show Survey Modal if triggered
+            if ($('#surveyModal').length > 0) {
+                setTimeout(() => {
+                    var surveyModal = new bootstrap.Modal(document.getElementById('surveyModal'));
+                    surveyModal.show();
+                }, 2000);
+            }
+        });
+
+        // Quick Add to Cart (Frontend logic)
+        function addToCartQuick(id, name, price, image) {
+            let cart = JSON.parse(localStorage.getItem('vorqCart')) || [];
+            let existingItem = cart.find(i => i.Id === id);
+
+            if(existingItem) {
+                existingItem.Qty += 1;
+            } else {
+                cart.push({ Id: id, Qty: 1, Name: name, Price: price, Image: image, ColorName: '', ColorHex: '' });
+            }
+
+            localStorage.setItem('vorqCart', JSON.stringify(cart));
+            updateCartBadge();
+
+            // Visual feedback
+            alert('تمت الإضافة للسلة بنجاح!');
+        }
+
+        // Toggle Wishlist (AJAX setup - requires WishlistController)
+        function addToWishlist(id, btn) {
+            const icon = btn.querySelector('i');
+
+            $.post('/Wishlist/Toggle', { productId: id }, function(response) {
+                if(response.success) {
+                    if(response.status === "added") {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas', 'text-danger');
+                    } else {
+                        icon.classList.remove('fas', 'text-danger');
+                        icon.classList.add('far');
+                    }
+                } else {
+                    window.location.href = '/Account/Login';
+                }
+            }).fail(function() {
+                window.location.href = '/Account/Login';
+            });
+        }
+    </script>
+}

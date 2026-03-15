@@ -1,0 +1,240 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Deal/Index.cshtml -->
+@model IEnumerable<Vorq.Models.GroupDeal>
+@{
+    ViewData["Title"] = "إدارة العروض والصفقات";
+    var currentStatus = ViewBag.CurrentStatus ?? "All";
+    var now = DateTime.Now;
+}
+
+<!-- Header Section with Quick Stats -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-primary mb-1"><i class="fas fa-fire text-warning me-2"></i> مركز العروض والصفقات</h3>
+        <p class="text-muted small fw-bold m-0">راقب مبيعاتك، اعتمد العروض الجديدة، وقم بإدارة فترات الخصم المحدودة.</p>
+    </div>
+    <a href="@Url.Action("Create")" class="btn-premium px-4 shadow-sm">
+        <i class="fas fa-plus-circle me-1"></i> إنشاء عرض ترويجي
+    </a>
+</div>
+
+<!-- Summary Cards for Deals -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="premium-card text-center py-4 border-0 shadow-sm position-relative overflow-hidden" style="background: rgba(22, 58, 138, 0.03);">
+            <div class="stat-info">
+                <h6 class="text-muted small fw-bold mb-2">إجمالي العروض</h6>
+                <h2 class="fw-bold m-0">@Model.Count()</h2>
+            </div>
+            <i class="fas fa-tags position-absolute opacity-10" style="font-size: 60px; left: -10px; bottom: -10px;"></i>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="premium-card text-center py-4 border-0 shadow-sm" style="background: rgba(16, 185, 129, 0.05);">
+            <div class="stat-info">
+                <h6 class="text-success small fw-bold mb-2">نشطة حالياً</h6>
+                <h2 class="fw-bold m-0 text-success">@Model.Count(g => g.IsActive && g.StartDate <= now && g.EndDate >= now)</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="premium-card text-center py-4 border-0 shadow-sm" style="background: rgba(59, 130, 246, 0.05);">
+            <div class="stat-info">
+                <h6 class="text-primary small fw-bold mb-2">مجدولة (قادمة)</h6>
+                <h2 class="fw-bold m-0 text-primary">@Model.Count(g => g.IsActive && g.StartDate > now)</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="premium-card text-center py-4 border-0 shadow-sm" style="background: rgba(239, 68, 68, 0.05);">
+            <div class="stat-info">
+                <h6 class="text-danger small fw-bold mb-2">منتهية الصلاحية</h6>
+                <h2 class="fw-bold m-0 text-danger">@Model.Count(g => g.EndDate < now)</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Advanced Filter & Search Bar -->
+<div class="premium-card mb-4 p-0 border-0 shadow-sm overflow-hidden" style="background: var(--bg-card);">
+    <div class="p-3 bg-light bg-opacity-50 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <!-- Tabs Matching Logic -->
+        <ul class="nav nav-pills gap-2 p-1 bg-white rounded-pill shadow-sm border">
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-4 fw-bold @(currentStatus == "All" ? "active bg-primary shadow" : "text-muted")"
+                   href="@Url.Action("Index", new { status = "All" })">الكل</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-4 fw-bold @(currentStatus == "Active" ? "active bg-success shadow" : "text-muted")"
+                   href="@Url.Action("Index", new { status = "Active" })">النشطة</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-4 fw-bold @(currentStatus == "Upcoming" ? "active bg-info text-white shadow" : "text-muted")"
+                   href="@Url.Action("Index", new { status = "Upcoming" })">المجدولة</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-pill px-4 fw-bold @(currentStatus == "Expired" ? "active bg-danger shadow" : "text-muted")"
+                   href="@Url.Action("Index", new { status = "Expired" })">المنتهية</a>
+            </li>
+        </ul>
+
+        <!-- Quick Search Form -->
+        <form method="get" class="d-flex gap-2">
+            <input type="hidden" name="status" value="@currentStatus" />
+            <div class="input-group" style="width: 320px;">
+                <span class="input-group-text bg-white border-0 shadow-sm ps-3" style="border-radius: 30px 0 0 30px;"><i class="fas fa-search text-muted"></i></span>
+                <input type="text" name="search" value="@ViewBag.SearchQuery" class="form-control border-0 shadow-sm" placeholder="ابحث باسم العرض..." style="border-radius: 0 30px 30px 0;">
+                <button class="btn btn-primary px-4 fw-bold ms-2 rounded-pill shadow-sm" type="submit">بحث</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Enhanced Table -->
+    <div class="table-responsive p-3">
+        <table class="premium-table text-center align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="text-start">بيانات العرض</th>
+                    <th>المشمول</th>
+                    <th>مقدار الخصم</th>
+                    <th>الفترة الزمنية</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        bool isActive = item.IsActive && item.StartDate <= now && item.EndDate >= now;
+                        bool isUpcoming = item.IsActive && item.StartDate > now;
+                        bool isExpired = item.EndDate < now;
+
+                        <tr class="transition-hover">
+                            <td class="text-start">
+                                <div class="fw-bold text-main fs-6 mb-0">@item.Title</div>
+                                @if (!string.IsNullOrEmpty(item.TitleEn))
+                                {
+                                    <small class="text-muted d-block fw-bold" style="font-size: 11px;" dir="ltr">@item.TitleEn</small>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Product != null)
+                                {
+                                    <div class="d-flex align-items-center gap-2 justify-content-center bg-light p-1 pe-3 rounded-pill border" style="width: fit-content; margin: 0 auto;">
+                                        <span class="small fw-bold text-dark text-truncate" style="max-width: 120px;"> @item.Product.Name</span>
+                                    </div>
+                                }
+                                else if (item.Category != null)
+                                {
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill"><i class="fas fa-folder-open me-1"></i> @item.Category.Name</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-2 rounded-pill">عام (الموقع بالكامل)</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-bold text-success fs-5">
+                                    @if (item.IsPercentage)
+                                    {
+                                        <span>@item.DiscountValue<small class="ms-1">%</small></span>
+                                        <div class="text-muted" style="font-size: 10px; margin-top: -5px;">خصم مئوي</div>
+                                    }
+                                    else
+                                    {
+                                        <span>@item.DiscountValue.ToString("N0")<small class="fs-6 ms-1">ج.م</small></span>
+                                        <div class="text-muted" style="font-size: 10px; margin-top: -5px;">مبلغ ثابت</div>
+                                    }
+                                </div>
+                            </td>
+                            <td dir="ltr">
+                                <div class="small fw-bold text-muted"><i class="far fa-calendar-alt text-primary me-1"></i> @item.StartDate.ToString("dd MMM")</div>
+                                <div class="small fw-bold text-danger"><i class="fas fa-hourglass-end me-1"></i> @item.EndDate.ToString("dd MMM yyyy")</div>
+                            </td>
+                            <td>
+                                @if (isActive)
+                                {
+                                    <span class="badge-premium badge-success"><i class="fas fa-bolt me-1"></i> نشط الآن</span>
+                                }
+                                else if (isUpcoming)
+                                {
+
+                                    <span class="badge-premium badge-info text-white"><i class="fas fa-clock me-1"></i> قادم (مجدول)</span>
+                                }
+                                else if (isExpired)
+                                {
+
+                                    <span class="badge-premium badge-danger"><i class="fas fa-history me-1"></i> منتهي</span>
+                                }
+                                else if (!item.IsActive)
+                                {
+
+                                    <span class="badge-premium badge-warning text-dark"><i class="fas fa-pause-circle me-1"></i> معطل</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="@Url.Action("Edit", new { id = item.Id })" class="action-btn text-primary bg-white shadow-sm border" title="تعديل"><i class="fas fa-pen-nib"></i></a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('تأكيد حذف هذا العرض نهائياً؟');" class="m-0">
+                                        <button type="submit" class="action-btn text-danger bg-white shadow-sm border" title="حذف"><i class="fas fa-trash-alt"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-4" style="width: 100px; height: 100px; background: rgba(0,0,0,0.03); color: #ccc;">
+                                <i class="fas fa-tags fs-1"></i>
+                            </div>
+                            <h5 class="fw-bold text-muted">لا يوجد أي عروض مطابقة للبحث</h5>
+                            <p class="text-muted small">جرب تغيير حالة الفلتر أو إضافة عرض جديد للبدء.</p>
+                            <a href="@Url.Action("Create")" class="btn btn-primary rounded-pill px-4 fw-bold mt-2 shadow-sm">إضافة عرض أول</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .transition-hover {
+            transition: all 0.3s ease;
+        }
+
+            .transition-hover:hover {
+                background-color: rgba(22, 58, 138, 0.02) !important;
+                transform: scale(1.002);
+            }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+            .action-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+            }
+
+        [data-theme="dark"] .bg-light {
+            background-color: rgba(255,255,255,0.02) !important;
+        }
+
+        [data-theme="dark"] .bg-white {
+            background-color: var(--bg-card) !important;
+        }
+    </style>
+}

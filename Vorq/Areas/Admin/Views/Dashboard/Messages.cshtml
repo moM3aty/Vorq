@@ -1,0 +1,58 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Dashboard/Messages.cshtml -->
+@model IEnumerable<Vorq.Models.ContactMessage>
+@{
+    ViewData["Title"] = "رسائل التواصل (Contact Us)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-envelope-open-text text-primary me-2"></i> صندوق بريد المنصة</h4>
+</div>
+
+<div class="premium-card">
+    <div class="table-responsive">
+        <table class="premium-table align-middle">
+            <thead>
+                <tr>
+                    <th>تاريخ الإرسال</th>
+                    <th>المرسل</th>
+                    <th>موضوع الرسالة</th>
+                    <th>الرسالة</th>
+                    <th class="text-center">إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var msg in Model)
+                {
+                    <tr>
+                        <td class="text-muted small" dir="ltr" style="white-space: nowrap;">@msg.DateSent.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <div class="fw-bold text-primary">@msg.Name</div>
+                            <small class="text-muted d-block" dir="ltr">@msg.Phone</small>
+                            <small class="text-muted d-block" dir="ltr">@msg.Email</small>
+                        </td>
+                        <td class="fw-bold">@msg.Subject</td>
+                        <td style="max-width: 300px;">
+                            <p class="mb-0 text-wrap text-muted small" style="line-height: 1.6;">@msg.Message</p>
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="DeleteMessage" asp-route-id="@msg.Id" method="post" onsubmit="return confirm('تأكيد حذف هذه الرسالة؟');">
+                                <button type="submit" class="btn btn-sm btn-light border text-danger rounded-circle shadow-sm" style="width:35px; height:35px;" title="حذف الرسالة">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="fas fa-envelope fs-1 mb-3"></i>
+                            <p>صندوق الوارد فارغ. لا توجد رسائل جديدة.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,606 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Shared/_AdminLayout.cshtml -->
+<!DOCTYPE html>
+<html dir="rtl" lang="ar" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Vorq Admin Panel</title>
+
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" id="bootstrap-css">
+
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Custom Premium CSS -->
+    <link rel="stylesheet" href="~/css/admin-premium.css" />
+    <link rel="icon" type="image/x-icon" href="~/images/logo-mini.jpg" />
+
+    <style>
+        /* ================= Force Bootstrap Overrides for Dark Mode ================= */
+        [data-theme="dark"] .text-muted {
+            color: #cbd5e1 !important;
+        }
+        /* رمادي فاتح جداً يميل للأبيض */
+        [data-theme="dark"] .text-dark {
+            color: #ffffff !important;
+        }
+        /* أبيض ناصع */
+        [data-theme="dark"] .bg-light, [data-theme="dark"] .bg-white {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="dark"] .border, [data-theme="dark"] .border-bottom, [data-theme="dark"] .border-top, [data-theme="dark"] .border-start, [data-theme="dark"] .border-end {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        [data-theme="dark"] .dropdown-menu {
+            background-color: var(--bg-card) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5) !important;
+        }
+
+        [data-theme="dark"] .dropdown-item {
+            color: #f8fafc !important;
+        }
+
+            [data-theme="dark"] .dropdown-item:hover {
+                background-color: rgba(255, 255, 255, 0.05) !important;
+                color: var(--vorq-yellow) !important;
+            }
+
+        [data-theme="dark"] .alert-success {
+            background: rgba(16, 185, 129, 0.15) !important;
+            color: #6ee7b7 !important;
+            border-color: rgba(16, 185, 129, 0.2) !important;
+        }
+
+        [data-theme="dark"] .alert-danger {
+            background: rgba(239, 68, 68, 0.15) !important;
+            color: #fca5a5 !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        [data-theme="dark"] .alert-warning {
+            background: rgba(245, 158, 11, 0.15) !important;
+            color: #fcd34d !important;
+            border-color: rgba(245, 158, 11, 0.2) !important;
+        }
+
+        /* ================= Advanced Premium Admin Styles ================= */
+        .admin-sidebar {
+            background: linear-gradient(180deg, var(--bg-sidebar) 0%, rgba(11, 17, 32, 0.98) 100%);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-left: 1px solid rgba(255,255,255,0.05);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .sidebar-logo {
+            padding: 30px 20px;
+            font-size: 28px;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+            .sidebar-logo span {
+                color: white;
+                font-weight: 900;
+                text-shadow: 0 2px 10px rgba(255, 208, 0, 0.3);
+            }
+
+        .menu-item {
+            margin: 6px 15px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+            .menu-item::before {
+                content: '';
+                position: absolute;
+                right: 0;
+                top: 0;
+                height: 100%;
+                width: 4px;
+                background: var(--vorq-yellow);
+                transform: scaleY(0);
+                transition: transform 0.3s ease;
+                border-radius: 4px 0 0 4px;
+                box-shadow: 0 0 10px var(--vorq-yellow);
+            }
+
+            .menu-item:hover::before, .menu-item.active::before {
+                transform: scaleY(1);
+            }
+
+            .menu-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateX(-5px);
+                color: white;
+            }
+
+            .menu-item.active {
+                background: linear-gradient(270deg, rgba(255, 208, 0, 0.15) 0%, transparent 100%);
+                color: var(--vorq-yellow);
+                border-right: 1px solid rgba(255, 208, 0, 0.3);
+            }
+
+            .menu-item i {
+                margin-left: 12px;
+                font-size: 20px;
+                width: 25px;
+                text-align: center;
+                transition: transform 0.3s ease;
+            }
+
+            .menu-item:hover i {
+                transform: scale(1.1);
+            }
+
+        .top-navbar {
+            background: var(--bg-nav, rgba(255,255,255,0.9));
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 40px;
+            height: 85px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        [data-theme="dark"] .top-navbar {
+            background: var(--bg-nav, rgba(15, 23, 42, 0.85));
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+            .action-btn:hover {
+                background: var(--vorq-blue);
+                color: white;
+                border-color: var(--vorq-blue);
+                transform: translateY(-3px) scale(1.05);
+                box-shadow: 0 8px 20px rgba(22, 58, 138, 0.3);
+            }
+
+        [data-theme="dark"] .action-btn:hover {
+            background: var(--vorq-yellow);
+            color: var(--vorq-dark);
+            border-color: var(--vorq-yellow);
+            box-shadow: 0 8px 20px rgba(255, 208, 0, 0.3);
+        }
+
+        .action-badge {
+            top: -2px;
+            right: -2px;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 2px 5px rgba(239, 68, 68, 0.4);
+        }
+
+        .page-content {
+            padding: 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .admin-profile-toggle {
+            background: var(--bg-card);
+            padding: 6px 20px 6px 6px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+            .admin-profile-toggle:hover {
+                background: rgba(22, 58, 138, 0.05);
+                border-color: var(--vorq-blue-light);
+                transform: translateY(-2px);
+            }
+
+        [data-theme="dark"] .admin-profile-toggle:hover {
+            background: rgba(255, 208, 0, 0.05);
+            border-color: var(--vorq-yellow);
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--vorq-yellow), #f59e0b);
+            color: var(--vorq-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Loading Overlay */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-main);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s;
+            backdrop-filter: blur(10px);
+        }
+
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(22, 58, 138, 0.1);
+            border-top-color: var(--vorq-yellow);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            box-shadow: 0 0 20px rgba(255, 208, 0, 0.3);
+        }
+
+        @@keyframes spin {
+            100%
+
+        {
+            transform: rotate(360deg);
+        }
+
+        }
+
+        /* Search bar in header */
+        .admin-search {
+            position: relative;
+            width: 320px;
+        }
+
+            .admin-search input {
+                padding: 12px 45px 12px 20px;
+                border-radius: 30px;
+                background: var(--bg-card);
+                border: 1.5px solid var(--border-color);
+                color: var(--text-main);
+                font-weight: 500;
+                transition: all 0.3s ease;
+                box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+            }
+
+                .admin-search input:focus {
+                    box-shadow: 0 0 0 4px rgba(22, 58, 138, 0.1);
+                    border-color: var(--vorq-blue);
+                }
+
+        [data-theme="dark"] .admin-search input:focus {
+            box-shadow: 0 0 0 4px rgba(255, 208, 0, 0.1);
+            border-color: var(--vorq-yellow);
+        }
+
+        .admin-search i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-bolt text-warning me-2"></i> <span>VORQ</span><span class="text-warning ms-1" style="font-size: 16px;">Admin</span>
+        </div>
+
+        <!-- Admin quick info in sidebar -->
+        <div class="p-4 border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+            <div class="d-flex align-items-center gap-3">
+                <div class="admin-avatar" style="width: 50px; height: 50px; font-size: 24px;">A</div>
+                <div>
+                    <h6 class="text-white fw-bold mb-1">المدير العام</h6>
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill shadow-sm"><i class="fas fa-circle me-1" style="font-size: 8px;"></i> متصل</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <span class="d-block px-4 py-2 text-white-50 small fw-bold mt-2">الرئيسية</span>
+            <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
+                <i class="fas fa-home"></i> لوحة القيادة
+            </a>
+            <a href="@Url.Action("Index", "Reports", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Reports" ? "active" : "")">
+                <i class="fas fa-chart-pie"></i> التقارير والإحصائيات
+            </a>
+
+            <span class="d-block px-4 py-2 text-white-50 small fw-bold mt-3">التجارة والمبيعات</span>
+            <a href="@Url.Action("Orders", "Dashboard", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Action"]?.ToString() == "Orders" ? "active" : "")">
+                <i class="fas fa-shopping-basket"></i> الطلبات الواردة
+            </a>
+            <a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Products" ? "active" : "")">
+                <i class="fas fa-box-open"></i> إدارة المنتجات
+            </a>
+            <a href="@Url.Action("Index", "Categories", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Categories" ? "active" : "")">
+                <i class="fas fa-tags"></i> الأقسام والتصنيفات
+            </a>
+
+            <span class="d-block px-4 py-2 text-white-50 small fw-bold mt-3">الترويج والتسويق</span>
+            <a href="@Url.Action("Index", "Deal", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Deal" ? "active" : "")">
+                <i class="fas fa-fire"></i> العروض والصفقات
+            </a>
+            <a href="@Url.Action("Index", "Banner", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Banner" ? "active" : "")">
+                <i class="fas fa-images"></i> البنرات الإعلانية
+            </a>
+
+            <span class="d-block px-4 py-2 text-white-50 small fw-bold mt-3">العمليات والمستخدمين</span>
+            <a href="@Url.Action("Index", "Approvals", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Approvals" ? "active" : "")">
+                <i class="fas fa-check-double"></i> مركز الموافقات
+            </a>
+            <a href="@Url.Action("Index", "Users", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Users" ? "active" : "")">
+                <i class="fas fa-users-cog"></i> المستخدمين والتجار
+            </a>
+            <a href="@Url.Action("Index", "Wallet", new { area = "Admin" })" class="menu-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Wallet" ? "active" : "")">
+                <i class="fas fa-wallet"></i> المحافظ المالية
+            </a>
+
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 25px;">
+            <a href="@Url.Action("Index", "Home", new { area = "" })" target="_blank" class="menu-item text-info">
+                <i class="fas fa-external-link-alt"></i> زيارة الموقع
+            </a>
+            <a href="@Url.Action("Logout", "Account", new { area = "" })" class="menu-item text-danger">
+                <i class="fas fa-power-off"></i> تسجيل الخروج
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Navbar -->
+        <header class="top-navbar position-sticky top-0">
+            <div class="d-flex align-items-center gap-3">
+                <button class="action-btn mobile-toggle d-lg-none" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="d-none d-md-block">
+                    <h4 class="m-0 fw-bold text-primary" style="letter-spacing: -0.5px;">@ViewData["Title"]</h4>
+                    <p class="text-muted small m-0 fw-bold">إدارة منصة Vorq الشاملة</p>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Search -->
+                <div class="admin-search d-none d-xl-block">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control w-100" placeholder="بحث سريع في الإدارة...">
+                </div>
+
+                <div class="vr mx-2 d-none d-md-block" style="height: 30px; opacity: 0.1;"></div>
+
+                <!-- Theme Toggle -->
+                <button class="action-btn" id="themeToggle" title="تغيير المظهر">
+                    <i class="fas fa-moon"></i>
+                </button>
+
+                <!-- Notifications -->
+                <div class="dropdown">
+                    <a href="#" class="action-btn text-decoration-none position-relative" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell"></i>
+                        <span class="action-badge" id="notifBadge" style="display:none; border-radius:50%; background:var(--danger); color:white;">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2 p-0" style="width: 340px; border-radius: 16px; overflow: hidden;">
+                        <li class="bg-primary text-white p-3 fw-bold d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--vorq-blue), var(--vorq-blue-light)) !important;">
+                            <span>الإشعارات</span>
+                            <span class="badge bg-white text-primary rounded-pill small shadow-sm">جديد</span>
+                        </li>
+                        <div id="quickNotifsList" style="max-height: 300px; overflow-y: auto;">
+                            <!-- AJAX Load -->
+                        <li class="p-4 text-center text-muted small"><i class="fas fa-spinner fa-spin fs-4 mb-2 d-block"></i> جاري التحميل...</li>
+                </div>
+                <li class="border-top p-2 text-center bg-light">
+                    <a href="@Url.Action("Index", "Notification", new { area = "" })" class="text-primary fw-bold text-decoration-none small d-block p-1">عرض كل الإشعارات <i class="fas fa-arrow-left ms-1"></i></a>
+                </li>
+                </ul>
+            </div>
+
+            <!-- User Dropdown -->
+            <div class="dropdown ms-1">
+                <a href="#" class="d-flex align-items-center text-decoration-none admin-profile-toggle" data-bs-toggle="dropdown">
+                    <div class="admin-avatar me-2">A</div>
+                    <div class="d-none d-sm-block me-2 text-start" style="line-height: 1.2;">
+                        <span class="fw-bold text-main d-block fs-6">المدير العام</span>
+                        <span class="text-muted small fw-bold">Admin Panel</span>
+                    </div>
+                    <i class="fas fa-chevron-down text-muted small mx-2"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2" style="border-radius: 16px; min-width: 240px; padding: 10px;">
+                    <li class="px-3 py-2 bg-light rounded-3 mb-2 border">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="admin-avatar" style="width: 45px; height: 45px; font-size: 20px;">A</div>
+                            <div>
+                                <h6 class="fw-bold m-0 text-primary">المدير العام</h6>
+                                <small class="text-muted fw-bold">admin@vorq.com</small>
+                            </div>
+                        </div>
+                    </li>
+                    <li><a class="dropdown-item fw-bold py-2 px-3 rounded-3" href="@Url.Action("Index", "Profile", new { area = "" })"><i class="fas fa-user-cog text-muted me-2 w-20px text-center"></i> إعدادات الحساب</a></li>
+                    <li><a class="dropdown-item fw-bold py-2 px-3 rounded-3" href="@Url.Action("Index", "Audit", new { area = "Admin" })"><i class="fas fa-history text-muted me-2 w-20px text-center"></i> سجلات النظام</a></li>
+                    <li><hr class="dropdown-divider my-2"></li>
+                    <li><a class="dropdown-item text-danger fw-bold py-2 px-3 rounded-3" href="@Url.Action("Logout", "Account", new { area = "" })"><i class="fas fa-sign-out-alt me-2 w-20px text-center"></i> تسجيل الخروج</a></li>
+                </ul>
+            </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center" style="border-radius: 16px;" role="alert">
+                    <i class="fas fa-check-circle fs-4 me-3"></i>
+                    <div class="fw-bold">@TempData["Success"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm d-flex align-items-center" style="border-radius: 16px;" role="alert">
+                    <i class="fas fa-exclamation-triangle fs-4 me-3"></i>
+                    <div class="fw-bold">@TempData["Error"]</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <!-- Render Main View -->
+            @RenderBody()
+
+            <!-- Footer -->
+            <div class="mt-5 text-center text-muted small fw-bold">
+                &copy; @DateTime.Now.Year - Vorq E-Commerce System V2.0. All Rights Reserved.
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Core Admin Scripts -->
+    <script>
+        // Preloader
+        window.addEventListener('load', function () {
+            const loader = document.getElementById('pageLoader');
+            loader.style.opacity = '0';
+            loader.style.visibility = 'hidden';
+        });
+
+        // Theme Management
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        const themeIcon = themeToggle.querySelector('i');
+
+        const savedTheme = localStorage.getItem('vorqTheme') || 'light';
+        setTheme(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+        });
+
+        function setTheme(theme) {
+            htmlElement.setAttribute('data-theme', theme);
+            localStorage.setItem('vorqTheme', theme);
+            if (theme === 'dark') {
+                themeIcon.className = 'fas fa-sun text-warning';
+            } else {
+                themeIcon.className = 'fas fa-moon text-dark';
+            }
+        }
+
+        // Sidebar Mobile Toggle
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleSidebar');
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+        });
+
+        // Close sidebar if clicked outside on mobile
+        document.addEventListener('click', function(event) {
+            const isClickInside = sidebar.contains(event.target) || toggleBtn.contains(event.target);
+            if (!isClickInside && window.innerWidth < 992 && sidebar.classList.contains('show')) {
+                sidebar.classList.remove('show');
+            }
+        });
+
+        // Fetch Notifications
+        $(document).ready(function() {
+            $.get('/Notification/GetUnreadCount', function(count) {
+                if (count > 0) {
+                    $('#notifBadge').text(count).show();
+                }
+            });
+
+            // Quick load notifications for dropdown
+            $('.fa-bell').parent().on('show.bs.dropdown', function () {
+                $.get('/Notification/GetRecent', function(data) {
+                    let html = '';
+                    if(data && data.length > 0) {
+                        data.slice(0, 5).forEach(n => {
+                            let icon = n.type === 'Alert' ? 'fa-exclamation-circle text-danger' :
+                                       n.type === 'Order' ? 'fa-box text-success' : 'fa-info-circle text-primary';
+                            let bg = n.isRead ? 'bg-transparent' : 'bg-light';
+                            html += `
+                                <a href="${n.link || '#'}" class="dropdown-item px-3 py-3 border-bottom ${bg} text-wrap transition-hover" style="white-space: normal;">
+                                    <div class="d-flex gap-3 align-items-start">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 35px; height: 35px; min-width: 35px; background: var(--bg-card); border: 1px solid var(--border-color);">
+                                            <i class="fas ${icon}"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold small ${!n.isRead ? 'text-primary' : 'text-dark'} lh-base mb-1">${n.title}</div>
+                                            <div class="text-muted fw-bold" style="font-size: 11px;"><i class="far fa-clock me-1"></i> ${n.timeAgo}</div>
+                                        </div>
+                                    </div>
+                                </a>
+                            `;
+                        });
+                    } else {
+                        html = '<div class="p-5 text-center text-muted small"><div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; background: rgba(0,0,0,0.05);"><i class="far fa-bell-slash fs-3"></i></div><div class="fw-bold fs-6">لا توجد إشعارات</div></div>';
+                    }
+                    $('#quickNotifsList').html(html);
+                });
+            });
+        });
+
+        // Handle broken images
+        document.addEventListener("DOMContentLoaded", function() {
+            document.querySelectorAll('img').forEach(img => {
+                img.addEventListener('error', function() {
+                    if (!this.src.includes('logo.jpg')) {
+                        this.src = '/images/logo.jpg';
+                        this.style.objectFit = 'contain';
+                        this.style.backgroundColor = '#ffffff';
+                    }
+                });
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

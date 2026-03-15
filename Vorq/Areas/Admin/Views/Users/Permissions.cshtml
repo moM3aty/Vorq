@@ -1,0 +1,56 @@
+﻿<!-- مسار الملف: Areas/Admin/Views/Users/Permissions.cshtml -->
+@{
+    ViewData["Title"] = "دليل مصفوفة الصلاحيات";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-shield-alt text-primary me-2"></i> دليل صلاحيات النظام</h4>
+    <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+        <i class="fas fa-arrow-right"></i> عودة للمستخدمين
+    </a>
+</div>
+
+<div class="premium-card">
+    <div class="alert alert-info border-0 rounded-3 mb-4 lh-lg">
+        <i class="fas fa-info-circle me-2"></i> هذا الدليل الاسترشادي يوضح كيفية عمل نظام الصلاحيات. لتعديل صلاحيات تاجر معين، يرجى الدخول إلى <strong>ملف التاجر</strong> ثم اختيار <strong>إدارة الصلاحيات الخاصة</strong>.
+    </div>
+
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead class="bg-light">
+                <tr>
+                    <th>الوحدة (Module)</th>
+                    <th>الوصف</th>
+                    <th>الصلاحيات الافتراضية للتاجر</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fw-bold text-primary">Products (المنتجات)</td>
+                    <td class="text-start text-muted">تتيح للتاجر إضافة، تعديل، أو إخفاء المنتجات الخاصة به.</td>
+                    <td><span class="badge bg-success">View, Create, Edit</span></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary">Deals (العروض)</td>
+                    <td class="text-start text-muted">تتيح للتاجر إنشاء عروض وخصومات على منتجاته (تتطلب موافقة الإدارة).</td>
+                    <td><span class="badge bg-success">View, Create</span></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary">Orders (الطلبات)</td>
+                    <td class="text-start text-muted">الاطلاع على الطلبات الواردة للمنتجات الخاصة به فقط.</td>
+                    <td><span class="badge bg-success">View</span></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary">Wallet (المحفظة)</td>
+                    <td class="text-start text-muted">رؤية الرصيد، وطلب سحب أرباح.</td>
+                    <td><span class="badge bg-success">View, Create (Withdraw)</span></td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-primary">Reviews (التقييمات)</td>
+                    <td class="text-start text-muted">قراءة تعليقات العملاء على منتجاته.</td>
+                    <td><span class="badge bg-success">View</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+﻿<!-- مسار الملف: Views/Cart/OrderFailed.cshtml -->
+@{
+    ViewData["Title"] = "فشل في إتمام الطلب";
+}
+
+<div class="container py-5 text-center" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+
+    <div style="width: 120px; height: 120px; background-color: rgba(239, 68, 68, 0.1); color: var(--danger); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px; margin: 0 auto 30px auto; animation: shake 0.5s ease-in-out;">
+        <i class="fas fa-times"></i>
+    </div>
+
+    <h2 class="fw-bold mb-3 text-danger">عذراً، لم نتمكن من إتمام طلبك!</h2>
+    <p class="text-muted fs-5 mb-4">
+        حدث خطأ أثناء معالجة الطلب أو فشلت عملية الدفع. يرجى المحاولة مرة أخرى أو اختيار طريقة دفع مختلفة.
+    </p>
+
+    <div class="alert alert-light border-0 rounded-3 d-inline-block text-start p-4 mx-auto shadow-sm mb-5" style="max-width: 600px;">
+        <h5 class="fw-bold text-dark mb-3"><i class="fas fa-lightbulb text-warning me-2"></i> أسباب محتملة:</h5>
+        <ul class="mb-0 lh-lg text-muted small">
+            <li>رصيد المحفظة غير كافٍ لإتمام العملية.</li>
+            <li>انقطاع في الاتصال أثناء تأكيد الدفع مع البنك.</li>
+            <li>تغير في كمية المخزون المتاح أثناء إتمامك للطلب.</li>
+        </ul>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3">
+        <a href="@Url.Action("Checkout", "Cart")" class="btn-premium px-4 py-3">
+            <i class="fas fa-redo me-2"></i> المحاولة مرة أخرى
+        </a>
+        <a href="@Url.Action("Index", "Cart")" class="btn btn-light border fw-bold px-4 py-3 text-muted shadow-sm">
+            العودة للسلة
+        </a>
+    </div>
+</div>
+
+<style>
+    @@keyframes shake {
+        0%, 100%
+
+    {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-10px);
+    }
+
+    50% {
+        transform: translateX(10px);
+    }
+
+    75% {
+        transform: translateX(-10px);
+    }
+
+    }
+</style>

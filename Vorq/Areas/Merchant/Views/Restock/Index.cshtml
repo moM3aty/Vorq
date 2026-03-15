@@ -1,0 +1,108 @@
+﻿<!-- مسار الملف: Areas/Merchant/Views/Restock/Index.cshtml -->
+@model IEnumerable<Vorq.Models.Product>
+@{
+    ViewData["Title"] = "تنبيهات نواقص المخزون";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0 text-danger"><i class="fas fa-exclamation-triangle me-2"></i> نواقص المخزون لمنتجاتي</h4>
+</div>
+
+<div class="premium-card">
+    <div class="alert alert-warning border-0 mb-4 rounded-3 d-flex align-items-center">
+        <i class="fas fa-box-open fs-3 me-3 text-warning"></i>
+        <div>
+            <strong class="text-dark d-block">لا تفوت فرص البيع!</strong>
+            <span class="text-muted small">هذه المنتجات وصلت إلى حد التنبيه أو نفدت تماماً. قم بتحديث الكميات فوراً لضمان استمرار ظهورها للعملاء.</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="premium-table text-center align-middle">
+            <thead>
+                <tr>
+                    <th>المنتج</th>
+                    <th>القسم</th>
+                    <th>المخزون الحالي</th>
+                    <th>الحد الأدنى للتنبيه</th>
+                    <th>تحديث المخزون</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-start fw-bold text-primary">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="~/@item.ImageUrl" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                                <div>
+                                    @item.Name
+                                    <div class="text-muted small fw-normal" dir="ltr">SKU: @item.SKU</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@item.Category?.Name</span></td>
+                        <td>
+                            <div class="fw-bold fs-5 @(item.StockQuantity == 0 ? "text-danger" : "text-warning")">
+                                @item.StockQuantity
+                            </div>
+                        </td>
+                        <td class="text-muted">@item.LowStockThreshold</td>
+                        <td style="width: 250px;">
+                            <form asp-action="UpdateStockDirectly" asp-controller="Product" asp-area="Merchant" method="post" class="d-flex gap-2" onsubmit="event.preventDefault(); updateRestock(this);">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="number" name="newQuantity" class="form-control bg-light border-0 text-center fw-bold" value="@item.StockQuantity" min="1" required>
+                                <button type="submit" class="btn btn-success fw-bold px-3"><i class="fas fa-check"></i> حفظ</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-check-circle text-success fs-1 mb-3"></i>
+                            <h5 class="fw-bold text-success">مخزونك ممتاز!</h5>
+                            <p class="text-muted">لا توجد أي منتجات تعاني من نقص في المخزون حالياً.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateRestock(form) {
+            const formData = new FormData(form);
+            const btn = form.querySelector('button');
+            const row = form.closest('tr');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            fetch('@Url.Action("UpdateStockDirectly", "Product", new { area = "Merchant" })', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    row.style.transition = "opacity 0.5s ease";
+                    row.style.opacity = "0";
+                    setTimeout(() => row.remove(), 500); // إخفاء الصف لأن المخزون تم تحديثه
+                    alert('تم إضافة الكمية بنجاح!');
+                } else {
+                    alert(data.message);
+                    btn.innerHTML = '<i class="fas fa-check"></i> حفظ';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert('حدث خطأ أثناء الاتصال بالخادم.');
+                btn.innerHTML = '<i class="fas fa-check"></i> حفظ';
+                btn.disabled = false;
+            });
+        }
+    </script>
+}

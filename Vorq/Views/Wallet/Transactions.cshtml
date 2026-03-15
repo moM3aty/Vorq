@@ -1,0 +1,79 @@
+﻿<!-- مسار الملف: Views/Wallet/Transactions.cshtml -->
+@model IEnumerable<Vorq.Models.WalletTransaction>
+@{
+    ViewData["Title"] = "سجل المعاملات الكامل";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h3 class="fw-bold mb-0"><i class="fas fa-list-alt text-primary me-2"></i> السجل الكامل للحركات المالية</h3>
+        <a href="@Url.Action("Index")" class="btn btn-light border fw-bold text-muted">
+            <i class="fas fa-arrow-right"></i> عودة لمحفظتي
+        </a>
+    </div>
+
+    <div class="premium-card">
+        <div class="table-responsive">
+            <table class="premium-table text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>رقم الحركة</th>
+                        <th>التاريخ والوقت</th>
+                        <th>النوع</th>
+                        <th>البيان / التفاصيل</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        bool isPositive = item.Amount > 0 || item.Type == "Deposit" || item.Type == "Refund";
+                        <tr>
+                            <td class="text-muted fw-bold">#@item.Id</td>
+                            <td class="text-muted small" dir="ltr">@item.TransactionDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                @if (item.Type == "Deposit")
+                                {
+                                    <span class="badge-premium badge-success"><i class="fas fa-arrow-down"></i> إيداع</span>
+                                }
+                                else if (item.Type == "Refund")
+                                {
+
+                                    <span class="badge-premium badge-info"><i class="fas fa-undo"></i> استرداد</span>
+                                }
+                                else if (item.Type == "Purchase")
+                                {
+
+                                    <span class="badge-premium badge-warning text-dark"><i class="fas fa-shopping-cart"></i> مشتريات</span>
+                                }
+                                else if (item.Type == "Deduction")
+                                {
+
+                                    <span class="badge-premium badge-danger"><i class="fas fa-arrow-up"></i> خصم</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge-premium badge-secondary">@item.Type</span>
+                                }
+                            </td>
+                            <td class="text-start" style="max-width: 300px;">@item.Description</td>
+                            <td class="fw-bold fs-5 @(isPositive ? "text-success" : "text-danger")" dir="ltr">
+                                @(isPositive ? "+" : "")@item.Amount.ToString("N2") ج.م
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fas fa-receipt fs-1 mb-3"></i>
+                                <p>لا توجد أي حركات مالية مسجلة.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
